@@ -166,11 +166,17 @@
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
   background-color: #ffffff;
+  cursor: pointer;
   transition:
     border-color var(--motion-fast) ease,
     box-shadow var(--motion-base) var(--ease-out-soft),
     transform var(--motion-base) var(--ease-out-soft),
     background-color var(--motion-base) ease;
+}
+
+.optionCard:focus-visible {
+  outline: 2px solid var(--catalog-wine);
+  outline-offset: 2px;
 }
 
 .optionCard:hover {

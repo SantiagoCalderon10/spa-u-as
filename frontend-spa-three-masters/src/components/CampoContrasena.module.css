@@ -4,10 +4,14 @@
   width: 100%;
 }
 
-/* Selector descendiente a propósito: le gana al `padding` que define cada
-   módulo de formulario (.control, .input) sin depender del orden de carga. */
+/* Selector descendiente a propósito: le gana a las reglas que define cada
+   módulo de formulario (.control, .input) sin depender del orden de carga.
+   Así los puntos de la contraseña se ven grandes y parejos en la cuenta,
+   el login y el alta de profesionales. */
 .contenedor .entrada {
   padding-right: 2.75rem;
+  font-size: 16px;
+  letter-spacing: 0.08em;
 }
 
 .boton {

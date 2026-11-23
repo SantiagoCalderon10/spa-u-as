@@ -479,14 +479,10 @@ a.telefono:hover {
 }
 
 .motivo {
-  display: -webkit-box;
   max-width: 24ch;
-  overflow: hidden;
   color: var(--admin-text-subtle);
   font-size: 10.5px;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .citaAcciones {

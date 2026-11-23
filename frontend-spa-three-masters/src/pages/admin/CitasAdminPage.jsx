@@ -5,8 +5,15 @@ import Boton from '../../components/admin/Boton';
 import CalendarioFiltroCitas from '../../components/admin/CalendarioFiltroCitas';
 import CancelarCitaFormulario from '../../components/admin/CancelarCitaFormulario';
 import Confirmacion from '../../components/admin/Confirmacion';
+import {
+  IconoCalendario,
+  IconoCheckCirculo,
+  IconoCheckDoble,
+  IconoSol,
+} from '../../components/admin/IconosKpi';
 import MenuAccionesCita from '../../components/admin/MenuAccionesCita';
 import ReprogramarCitaFormulario from '../../components/admin/ReprogramarCitaFormulario';
+import TextoExpandible from '../../components/TextoExpandible';
 import { useCitas } from '../../hooks/useCitas';
 import { inicialesDe } from '../../utils/agenda';
 import { formatearPrecio, mensajeDeError } from '../../utils/catalogo';
@@ -59,25 +66,6 @@ function IconoBuscar() {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
-    </svg>
-  );
-}
-
-function IconoCalendario() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="2.5" />
-      <path d="M8 3v4M16 3v4M3 10h18" />
     </svg>
   );
 }
@@ -295,19 +283,31 @@ export default function CitasAdminPage() {
       <dl className={page.resumen} aria-label="Resumen de citas">
         <div className={page.resumenItem}>
           <dt>Total</dt>
-          <dd>{total}</dd>
+          <dd>
+            <IconoCalendario />
+            {total}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Confirmadas</dt>
-          <dd>{confirmadas}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {confirmadas}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Hoy</dt>
-          <dd>{deHoy}</dd>
+          <dd>
+            <IconoSol />
+            {deHoy}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Completadas</dt>
-          <dd>{completadas}</dd>
+          <dd>
+            <IconoCheckDoble />
+            {completadas}
+          </dd>
         </div>
       </dl>
 
@@ -566,9 +566,11 @@ export default function CitasAdminPage() {
                             {estado.etiqueta}
                           </span>
                           {cita.estado === 'cancelada' && cita.motivoCancelacion && (
-                            <span className={styles.motivo} title={cita.motivoCancelacion}>
-                              {cita.motivoCancelacion}
-                            </span>
+                            <TextoExpandible
+                              texto={cita.motivoCancelacion}
+                              lineas={2}
+                              className={styles.motivo}
+                            />
                           )}
                         </span>
                       </td>

@@ -2,6 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import EliminarProfesionalFormulario from '../../components/admin/EliminarProfesionalFormulario';
+import {
+  IconoCheckCirculo,
+  IconoEquipo,
+  IconoPausa,
+  IconoVincular,
+} from '../../components/admin/IconosKpi';
 import ProfesionalFormulario from '../../components/admin/ProfesionalFormulario';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useHorarios } from '../../hooks/useHorarios';
@@ -241,19 +247,31 @@ export default function ProfesionalesAdminPage() {
       <dl className={page.resumen} aria-label="Resumen del equipo">
         <div className={page.resumenItem}>
           <dt>En el equipo</dt>
-          <dd>{profesionales.length}</dd>
+          <dd>
+            <IconoEquipo />
+            {profesionales.length}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Con horarios</dt>
-          <dd>{conHorarios}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {conHorarios}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Sin horarios</dt>
-          <dd>{profesionales.length - conHorarios}</dd>
+          <dd>
+            <IconoPausa />
+            {profesionales.length - conHorarios}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Cuentas por vincular</dt>
-          <dd>{cargandoUsuarios ? '—' : cuentasDisponibles.length}</dd>
+          <dd>
+            <IconoVincular />
+            {cargandoUsuarios ? '—' : cuentasDisponibles.length}
+          </dd>
         </div>
       </dl>
 

@@ -4,8 +4,13 @@
 // fecha de la base se leen sus componentes UTC y se formatea con timeZone UTC,
 // así no se corre un día por la zona horaria de Colombia.
 
-import { aMinutos } from './agenda';
+import { aMinutos, formatearHora } from './agenda';
 import { idCategoriaDe } from './catalogo';
+
+// Se mantiene la exportación desde aquí porque casi toda la app importa
+// `formatearHora` de este módulo; la implementación vive en agenda.js para
+// que `formatearFranja` use el mismo formato sin importaciones circulares.
+export { formatearHora };
 
 const PATRON_OBJECT_ID = /^[a-f\d]{24}$/i;
 
@@ -95,18 +100,6 @@ export function formatearFechaCorta(clave) {
 
 export function formatearFechaCita(fecha) {
   return formatearFechaLarga(claveFechaUTC(fecha));
-}
-
-export function formatearHora(hora) {
-  const minutos = aMinutos(hora);
-  if (!Number.isFinite(minutos)) return '—';
-
-  const horas = Math.floor(minutos / 60);
-  const resto = minutos % 60;
-  const sufijo = horas < 12 ? 'a. m.' : 'p. m.';
-  const horas12 = horas % 12 === 0 ? 12 : horas % 12;
-
-  return `${horas12}:${String(resto).padStart(2, '0')} ${sufijo}`;
 }
 
 /** Profesionales cuya especialidad incluye la categoría del servicio. */

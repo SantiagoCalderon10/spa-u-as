@@ -1,16 +1,19 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CONTACTO } from '../../content/landing';
 import styles from './Footer.module.css';
 
 const ENLACES = [
-  { etiqueta: 'Inicio', href: '#inicio' },
-  { etiqueta: 'Salón', href: '#salon' },
-  { etiqueta: 'Servicios', href: '#catalogo' },
-  { etiqueta: 'Equipo', href: '#equipo' },
+  { etiqueta: 'Inicio', id: 'inicio' },
+  { etiqueta: 'Salón', id: 'salon' },
+  { etiqueta: 'Servicios', id: 'catalogo' },
+  { etiqueta: 'Equipo', id: 'equipo' },
 ];
 
 export default function Footer() {
-  const { telefono, redes } = CONTACTO;
+  const { redes } = CONTACTO;
+  const { pathname } = useLocation();
+  // En las páginas hijas hay que volver a la landing antes de saltar a la sección.
+  const enlaceSeccion = (id) => (pathname === '/' ? `#${id}` : `/#${id}`);
 
   return (
     <footer id="contacto" className={styles.footer}>
@@ -22,11 +25,15 @@ export default function Footer() {
           </div>
 
           <nav className={styles.links} aria-label="Enlaces del pie de página">
-            {ENLACES.map((enlace) => (
-              <a key={enlace.href} className={styles.link} href={enlace.href}>
-                {enlace.etiqueta}
-              </a>
-            ))}
+            <ul className={styles.lista}>
+              {ENLACES.map((enlace) => (
+                <li key={enlace.id}>
+                  <a className={styles.link} href={enlaceSeccion(enlace.id)}>
+                    {enlace.etiqueta}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
 
           <div className={styles.contact}>
@@ -49,7 +56,7 @@ export default function Footer() {
 
         <div className={styles.legal}>
           
-          <Link to="/admin" className={styles.legalLink}>Acceso del equipo</Link>
+          
         </div>
       </div>
     </footer>

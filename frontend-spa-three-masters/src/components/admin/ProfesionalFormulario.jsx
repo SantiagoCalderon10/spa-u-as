@@ -113,7 +113,7 @@ export default function ProfesionalFormulario({
                 {datos.correo || 'Sin correo'} · {datos.telefono || 'Sin teléfono'}
               </p>
               <p className={styles.cuentaNota}>
-                Estos datos pertenecen a la cuenta de usuario y no se editan aquí.
+                Estos datos pertenecen a la cuenta de usuario 
               </p>
             </div>
           ) : (

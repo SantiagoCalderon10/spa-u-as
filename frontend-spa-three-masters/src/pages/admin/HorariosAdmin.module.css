@@ -152,7 +152,7 @@
 
 .franja {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr) 96px 150px;
+  grid-template-columns: 180px minmax(0, 1fr) 96px 150px;
   align-items: center;
   gap: 1rem;
   padding: 0.72rem 0.4rem;

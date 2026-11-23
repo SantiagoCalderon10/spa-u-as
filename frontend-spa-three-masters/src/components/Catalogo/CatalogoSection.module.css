@@ -186,10 +186,6 @@
 }
 
 .cardDescription {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
   font-family: var(--catalog-font-body);
   font-size: 15px;
   font-weight: 400;
@@ -231,34 +227,66 @@
 .cardAction {
   display: flex;
   align-items: center;
-  min-height: 18px;
+  min-height: 46px;
   margin-top: auto;
 }
 
+/* Mismo lenguaje visual que el botón "Mi cuenta" del navbar: CTA relleno,
+   con sombra suave y elevación al pasar el cursor. */
 .cardReserve {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   align-self: flex-start;
-  gap: 7px;
-  font-family: var(--catalog-font-label);
-  font-size: 12px;
-  font-weight: 600;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 6px;
+  background-color: var(--nav-accent);
+  box-shadow: 0 4px 12px rgba(120, 62, 80, 0.16);
+  color: #ffffff;
+  font-family: var(--catalog-font-body);
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.02em;
-  color: var(--catalog-wine);
-  transition: color var(--motion-fast) ease;
+  white-space: nowrap;
+  transition:
+    filter var(--motion-fast) ease,
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft);
 }
 
-.cardReserve svg,
-.advice svg {
+.cardReserve svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
   transition: transform var(--motion-base) var(--ease-out-soft);
 }
 
 .cardReserve:hover {
-  color: var(--catalog-ink);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(120, 62, 80, 0.24);
 }
 
-.cardReserve:hover svg,
+.cardReserve:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 3px 8px rgba(120, 62, 80, 0.2);
+}
+
+.cardReserve:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 3px;
+}
+
+.cardReserve:hover svg {
+  transform: translate(1px, -1px);
+}
+
+.advice svg {
+  transition: transform var(--motion-base) var(--ease-out-soft);
+}
+
 .advice:hover svg {
   transform: translate(2px, -2px);
 }

@@ -3,6 +3,13 @@ import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import CategoriaFormulario from '../../components/admin/CategoriaFormulario';
 import Confirmacion from '../../components/admin/Confirmacion';
+import {
+  IconoCategoria,
+  IconoCheckCirculo,
+  IconoDestello,
+  IconoPausa,
+} from '../../components/admin/IconosKpi';
+import TextoExpandible from '../../components/TextoExpandible';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useServicios } from '../../hooks/useServicios';
 import {
@@ -303,19 +310,31 @@ export default function CategoriasAdminPage() {
       <dl className={page.resumen} aria-label="Resumen de categorías">
         <div className={page.resumenItem}>
           <dt>Registradas</dt>
-          <dd>{categorias.length}</dd>
+          <dd>
+            <IconoCategoria />
+            {categorias.length}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Activas</dt>
-          <dd>{activas}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {activas}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>En pausa</dt>
-          <dd>{pausadas}</dd>
+          <dd>
+            <IconoPausa />
+            {pausadas}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Servicios sin categoría</dt>
-          <dd>{serviciosSinCategoria ?? '—'}</dd>
+          <dd>
+            <IconoDestello />
+            {serviciosSinCategoria ?? '—'}
+          </dd>
         </div>
       </dl>
 
@@ -459,9 +478,11 @@ export default function CategoriasAdminPage() {
                            
                           <span className={styles.categoriaTexto}>
                             <span className={styles.nombre}>{categoria.nombre}</span>
-                            <span className={styles.descripcion}>
-                              {categoria.descripcion || 'Sin descripción.'}
-                            </span>
+                            <TextoExpandible
+                              texto={categoria.descripcion || 'Sin descripción.'}
+                              lineas={2}
+                              className={styles.descripcion}
+                            />
                           </span>
                         </span>
                       </th>

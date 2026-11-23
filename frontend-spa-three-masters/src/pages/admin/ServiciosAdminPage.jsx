@@ -3,6 +3,7 @@ import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import Confirmacion from '../../components/admin/Confirmacion';
 import ServicioFormulario from '../../components/admin/ServicioFormulario';
+import TextoExpandible from '../../components/TextoExpandible';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useServicios } from '../../hooks/useServicios';
 import {
@@ -540,9 +541,11 @@ export default function ServiciosAdminPage() {
                           <MiniaturaServicio servicio={servicio} />
                           <span className={styles.servicioTexto}>
                             <span className={styles.nombre}>{servicio.nombre}</span>
-                            <span className={styles.descripcion}>
-                              {servicio.descripcion || 'Sin descripción.'}
-                            </span>
+                            <TextoExpandible
+                              texto={servicio.descripcion || 'Sin descripción.'}
+                              lineas={2}
+                              className={styles.descripcion}
+                            />
                           </span>
                         </span>
                       </th>

@@ -32,6 +32,19 @@ export function aMinutos(hora) {
   return horas * 60 + minutos;
 }
 
+/** Hora en formato 12 h (`9:00 a. m.`), el mismo que usa el agendamiento. */
+export function formatearHora(hora) {
+  const minutos = aMinutos(hora);
+  if (!Number.isFinite(minutos)) return '—';
+
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  const sufijo = horas < 12 ? 'a. m.' : 'p. m.';
+  const horas12 = horas % 12 === 0 ? 12 : horas % 12;
+
+  return `${horas12}:${String(resto).padStart(2, '0')} ${sufijo}`;
+}
+
 export function duracionFranja(horaInicio, horaFin) {
   const minutos = aMinutos(horaFin) - aMinutos(horaInicio);
   return Number.isFinite(minutos) ? minutos : 0;
@@ -39,7 +52,7 @@ export function duracionFranja(horaInicio, horaFin) {
 
 export function formatearFranja(horaInicio, horaFin) {
   if (!horaInicio || !horaFin) return '—';
-  return `${horaInicio} – ${horaFin}`;
+  return `${formatearHora(horaInicio)} – ${formatearHora(horaFin)}`;
 }
 
 export function formatearDuracionFranja(horaInicio, horaFin) {

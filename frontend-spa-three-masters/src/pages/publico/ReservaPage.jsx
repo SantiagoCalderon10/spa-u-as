@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import TextoExpandible from '../../components/TextoExpandible';
 import { crearCitaPublica, obtenerDisponibilidad } from '../../api/citaService';
 import { getHorarios } from '../../api/horarioService';
 import { useAuth } from '../../context/AuthContext';
@@ -531,22 +532,33 @@ export default function ReservaPage() {
                   const activo = servicio._id === idServicio;
 
                   return (
-                    <button
+                    <div
                       key={servicio._id}
-                      type="button"
                       role="radio"
                       aria-checked={activo}
+                      tabIndex={0}
                       className={`${styles.optionCard} ${activo ? styles.optionCardActive : ''}`}
                       onClick={() => elegirServicio(servicio._id)}
+                      onKeyDown={(evento) => {
+                        if (evento.target.closest('button')) return;
+                        if (evento.key === 'Enter' || evento.key === ' ') {
+                          evento.preventDefault();
+                          elegirServicio(servicio._id);
+                        }
+                      }}
                     >
                       <span className={styles.optionName}>{servicio.nombre}</span>
                       <span className={styles.optionMeta}>
                         {formatearDuracion(servicio.duracion)} · {formatearPrecio(servicio.precio)}
                       </span>
                       {servicio.descripcion && (
-                        <span className={styles.optionDescription}>{servicio.descripcion}</span>
+                        <TextoExpandible
+                          texto={servicio.descripcion}
+                          lineas={2}
+                          className={styles.optionDescription}
+                        />
                       )}
-                    </button>
+                    </div>
                   );
                 })}
               </div>

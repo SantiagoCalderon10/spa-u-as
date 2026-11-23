@@ -57,8 +57,16 @@
 .links {
   display: flex;
   align-items: center;
+}
+
+.lista {
+  display: flex;
+  align-items: center;
   gap: 32px;
   flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {

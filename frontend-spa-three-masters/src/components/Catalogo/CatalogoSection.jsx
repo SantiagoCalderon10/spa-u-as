@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import TextoExpandible from '../TextoExpandible';
 import { getCategorias } from '../../api/categoriaService';
 import { getServicios } from '../../api/servicioService';
 import { formatearDuracion, formatearPrecio, mensajeDeError } from '../../utils/catalogo';
@@ -135,9 +136,14 @@ function TarjetaServicio({ servicio, categoria, puedeReservar }) {
       <div className={styles.cardInfo}>
         <span className={styles.cardCategory}>{categoria}</span>
         <h3 className={styles.cardTitle}>{servicio.nombre}</h3>
-        <p className={styles.cardDescription}>
-          {servicio.descripcion || 'Procedimiento profesional con garantía de acabado y bioseguridad.'}
-        </p>
+        <TextoExpandible
+          texto={
+            servicio.descripcion ||
+            'Procedimiento profesional con garantía de acabado y bioseguridad.'
+          }
+          lineas={3}
+          className={styles.cardDescription}
+        />
       </div>
 
       <div className={styles.cardMeta}>
@@ -150,8 +156,12 @@ function TarjetaServicio({ servicio, categoria, puedeReservar }) {
 
       <div className={styles.cardAction}>
         {puedeReservar && (
-          <Link className={styles.cardReserve} to={`/reservar?servicio=${servicio._id}`}>
-            Reservar este servicio
+          <Link
+            className={styles.cardReserve}
+            to={`/reservar?servicio=${servicio._id}`}
+            aria-label={`Reservar ${servicio.nombre}`}
+          >
+            Reservar
             <IconoFlecha />
           </Link>
         )}
@@ -314,10 +324,7 @@ export default function CatalogoSection() {
         )}
 
         <div className={styles.footer}>
-          <a className={styles.advice} href="#contacto">
-            ¿No sabes cuál elegir? Te asesoramos
-            <IconoFlecha />
-          </a>
+         
         </div>
       </div>
     </section>

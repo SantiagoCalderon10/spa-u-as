@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Boton from '../../components/admin/Boton';
+import {
+  IconoCalendario,
+  IconoCheckCirculo,
+  IconoCheckDoble,
+  IconoMoneda,
+} from '../../components/admin/IconosKpi';
 import { useAuth } from '../../context/AuthContext';
 import { useCitas } from '../../hooks/useCitas';
 import { useProfesionales } from '../../hooks/useProfesionales';
@@ -68,25 +74,6 @@ const CLASES_PUNTO = {
   cancelada: styles.puntoCancelada,
   noAsistio: styles.puntoNoAsistio,
 };
-
-function IconoCalendario() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="2.5" />
-      <path d="M8 3v4M16 3v4M3 10h18" />
-    </svg>
-  );
-}
 
 function IconoFlecha() {
   return (
@@ -385,19 +372,29 @@ export default function ResumenAdminPage() {
       <dl className={page.resumen} aria-label="Indicadores del atelier">
         <div className={page.resumenItem}>
           <dt>{ETIQUETAS_PERIODO[periodo] ?? 'Total citas'}</dt>
-          <dd>{cargandoCitas ? '—' : totalCitasPeriodo}</dd>
+          <dd>
+            <IconoCalendario />
+            {cargandoCitas ? '—' : totalCitasPeriodo}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Confirmadas</dt>
-          <dd>{cargandoCitas ? '—' : confirmadasPeriodo}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {cargandoCitas ? '—' : confirmadasPeriodo}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Completadas</dt>
-          <dd>{cargandoCitas ? '—' : completadasPeriodo}</dd>
+          <dd>
+            <IconoCheckDoble />
+            {cargandoCitas ? '—' : completadasPeriodo}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Ingresos recaudados</dt>
           <dd className={styles.kpiMoneda}>
+            <IconoMoneda />
             {cargandoCitas ? '—' : formatearPrecio(ingresosCompletados)}
           </dd>
         </div>

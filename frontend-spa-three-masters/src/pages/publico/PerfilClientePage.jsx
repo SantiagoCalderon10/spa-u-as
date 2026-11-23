@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { actualizarMiPerfil, obtenerMiPerfil } from '../../api/clienteService';
 import { getMisCitas } from '../../api/citaService';
 import { useAuth } from '../../context/AuthContext';
-import { inicialesDe } from '../../utils/agenda';
+import { aMinutos, inicialesDe } from '../../utils/agenda';
 import { formatearPrecio, mensajeDeError } from '../../utils/catalogo';
 import {
   claveDeHoy,
@@ -48,6 +48,13 @@ function validarFormulario(datos) {
   }
 
   return errores;
+}
+
+/** Orden cronológico por fecha y hora de inicio. */
+function compararCitas(a, b) {
+  const porFecha = claveFechaDeCita(a).localeCompare(claveFechaDeCita(b));
+  if (porFecha !== 0) return porFecha;
+  return (aMinutos(a?.horaInicio) || 0) - (aMinutos(b?.horaInicio) || 0);
 }
 
 export default function PerfilClientePage() {
@@ -105,7 +112,13 @@ export default function PerfilClientePage() {
       (esProxima ? futuras : anteriores).push(cita);
     });
 
-    return { proximas: futuras, pasadas: anteriores };
+    // El backend entrega el historial de más reciente a más antiguo. Para la
+    // tarjeta «Tu próxima cita» necesitamos la más cercana primero; el
+    // historial se muestra al revés para que la última aparezca arriba.
+    return {
+      proximas: futuras.sort(compararCitas),
+      pasadas: anteriores.sort((a, b) => compararCitas(b, a)),
+    };
   }, [citas]);
 
   const completadas = citas.filter((cita) => cita.estado === 'completada').length;

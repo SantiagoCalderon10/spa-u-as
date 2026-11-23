@@ -89,12 +89,21 @@
 }
 
 .resumenItem dd {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   font-size: 26px;
   font-weight: 600;
   line-height: 1.15;
   color: var(--admin-text);
   font-variant-numeric: tabular-nums;
+}
+
+/* Todos los iconos de las cifras comparten el acento del panel. */
+.resumenItem dd svg {
+  flex: 0 0 auto;
+  color: var(--nav-accent);
 }
 
 .errorCarga {

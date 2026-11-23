@@ -41,7 +41,7 @@ export const GALERIA = {
   trabajos: [
     { titulo: 'Manicura Rusa con Nivelación', fotoAlt: 'Manicura rusa con nivelación' },
     { titulo: 'Escultura en Acrílico Almond', fotoAlt: 'Escultura en acrílico almond' },
-    { titulo: 'Nail Art Micro-Líneas & Foil', fotoAlt: 'Nail art con micro-líneas y foil' },
+    { titulo: 'Peinados especiales para tus eventos', fotoAlt: 'Nail art con micro-líneas y foil' },
   ],
 };
 

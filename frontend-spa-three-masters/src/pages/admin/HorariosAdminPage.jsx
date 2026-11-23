@@ -5,6 +5,12 @@ import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import Confirmacion from '../../components/admin/Confirmacion';
 import HorarioFormulario from '../../components/admin/HorarioFormulario';
+import {
+  IconoCalendario,
+  IconoCheckCirculo,
+  IconoLista,
+  IconoReloj,
+} from '../../components/admin/IconosKpi';
 import MatrizHorarios from '../../components/admin/MatrizHorarios';
 import { useCitasAfectadas } from '../../hooks/useCitasAfectadas';
 import { useHorarios } from '../../hooks/useHorarios';
@@ -268,15 +274,22 @@ export default function HorariosAdminPage() {
       <dl className={page.resumen} aria-label="Resumen de horarios">
         <div className={page.resumenItem}>
           <dt>Franjas</dt>
-          <dd>{horarios.length}</dd>
+          <dd>
+            <IconoLista />
+            {horarios.length}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Con agenda</dt>
-          <dd>{profesionalesConHorario}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {profesionalesConHorario}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Horas por semana</dt>
           <dd>
+            <IconoReloj />
             {minutosSemanales > 0
               ? `${Math.round((minutosSemanales / 60) * 10) / 10} h`
               : '—'}
@@ -284,7 +297,10 @@ export default function HorariosAdminPage() {
         </div>
         <div className={page.resumenItem}>
           <dt>Días cubiertos</dt>
-          <dd>{diasCubiertos > 0 ? `${diasCubiertos} de 7` : '—'}</dd>
+          <dd>
+            <IconoCalendario />
+            {diasCubiertos > 0 ? `${diasCubiertos} de 7` : '—'}
+          </dd>
         </div>
       </dl>
 

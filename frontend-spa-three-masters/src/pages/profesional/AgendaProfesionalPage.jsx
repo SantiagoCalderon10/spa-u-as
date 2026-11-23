@@ -2,6 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import CancelarCitaFormulario from '../../components/admin/CancelarCitaFormulario';
+import {
+  IconoCalendario,
+  IconoCheckCirculo,
+  IconoSol,
+} from '../../components/admin/IconosKpi';
+import TextoExpandible from '../../components/TextoExpandible';
 import { useCitasProfesional } from '../../hooks/useCitasProfesional';
 import { useHorarios } from '../../hooks/useHorarios';
 import { useMiPerfilProfesional } from '../../hooks/useMiPerfilProfesional';
@@ -256,19 +262,29 @@ export default function AgendaProfesionalPage() {
       <dl className={page.resumen} aria-label="Resumen de mi agenda">
         <div className={page.resumenItem}>
           <dt>Mis citas</dt>
-          <dd>{total}</dd>
+          <dd>
+            <IconoCalendario />
+            {total}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Confirmadas</dt>
-          <dd>{confirmadas}</dd>
+          <dd>
+            <IconoCheckCirculo />
+            {confirmadas}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Hoy</dt>
-          <dd>{deHoy}</dd>
+          <dd>
+            <IconoSol />
+            {deHoy}
+          </dd>
         </div>
         <div className={page.resumenItem}>
           <dt>Horas por semana</dt>
           <dd>
+            <IconoReloj />
             {minutosSemanales > 0
               ? `${Math.round((minutosSemanales / 60) * 10) / 10} h`
               : '—'}
@@ -533,9 +549,11 @@ export default function AgendaProfesionalPage() {
                             {estado.etiqueta}
                           </span>
                           {cita.estado === 'cancelada' && cita.motivoCancelacion && (
-                            <span className={styles.motivo} title={cita.motivoCancelacion}>
-                              {cita.motivoCancelacion}
-                            </span>
+                            <TextoExpandible
+                              texto={cita.motivoCancelacion}
+                              lineas={2}
+                              className={styles.motivo}
+                            />
                           )}
                         </div>
 

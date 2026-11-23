@@ -220,14 +220,10 @@
 }
 
 .descripcion {
-  display: -webkit-box;
   max-width: 52ch;
-  overflow: hidden;
   color: var(--admin-text-muted);
   font-size: 12px;
   line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 /* Conteo de servicios */
