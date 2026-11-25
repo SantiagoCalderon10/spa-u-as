@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import RutaPrivada from './components/admin/RutaPrivada';
+import ChatbotFlotante from './components/chatbot/ChatbotFlotante';
 import { AuthProvider } from './context/AuthContext';
 import AdminLayout from './layouts/AdminLayout';
 import ProfesionalLayout from './layouts/ProfesionalLayout';
@@ -35,6 +36,7 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <ChatbotFlotante />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route element={<PublicLayout />}>

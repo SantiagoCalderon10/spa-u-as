@@ -49,6 +49,11 @@ import { HorarioServicio } from "./modules/horarios/horario.servicio.js";
 import { HorarioControlador } from "./modules/horarios/horario.controlador.js";
 import { crearHorarioRoutes } from "./modules/horarios/horario.routes.js";
 
+// Asistente virtual
+import { ChatbotServicio } from "./modules/chatbot/chatbot.servicio.js";
+import { ChatbotControlador } from "./modules/chatbot/chatbot.controlador.js";
+import { crearChatbotRoutes } from "./modules/chatbot/chatbot.routes.js";
+
 // Subida de imágenes
 import { crearUploadRoutes } from "./modules/uploads/upload.routes.js";
 
@@ -89,6 +94,9 @@ const profServ = new ProfesionalServicio(profRepo, {
 });
 const profCtrl = new ProfesionalControlador(profServ);
 
+const chatServ = new ChatbotServicio(servServ, profServ, citaServ);
+const chatCtrl = new ChatbotControlador(chatServ);
+
 // Autenticación y guardias por rol
 const authServ = new AuthServicio(usuServ, {
   jwtSecret: config.jwtSecret,
@@ -106,6 +114,7 @@ appRouter.use("/citas", crearCitaRoutes(citaCtrl, guardia));
 appRouter.use("/categorias", crearCategoriaRoutes(catCtrl, guardia));
 appRouter.use("/usuarios", crearUsuarioRoutes(usuCtrl, guardia));
 appRouter.use("/profesionales", crearProfesionalRoutes(profCtrl, guardia));
+appRouter.use("/chatbot", crearChatbotRoutes(chatCtrl));
 appRouter.use("/uploads", crearUploadRoutes(guardia));
 
 export default appRouter;
