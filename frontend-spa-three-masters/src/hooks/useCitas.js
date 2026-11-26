@@ -11,10 +11,12 @@ import { mensajeDeError } from '../utils/catalogo';
 export function useCitas() {
   const [citas, setCitas] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [recargando, setRecargando] = useState(false);
   const [error, setError] = useState('');
 
   const cargar = useCallback(async (signal, silencioso = false) => {
-    if (!silencioso) setCargando(true);
+    if (silencioso) setRecargando(true);
+    else setCargando(true);
     setError('');
 
     try {
@@ -24,7 +26,10 @@ export function useCitas() {
       if (signal?.aborted) return;
       setError(mensajeDeError(err, 'No pudimos cargar las citas.'));
     } finally {
-      if (!signal?.aborted && !silencioso) setCargando(false);
+      if (!signal?.aborted) {
+        if (silencioso) setRecargando(false);
+        else setCargando(false);
+      }
     }
   }, []);
 
@@ -72,6 +77,7 @@ export function useCitas() {
   return {
     citas,
     cargando,
+    recargando,
     error,
     recargar,
     cancelar,

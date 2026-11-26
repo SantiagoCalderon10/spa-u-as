@@ -7,6 +7,14 @@
   overflow: hidden;
 }
 
+/* Acciones del encabezado */
+.accionesCabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* Barra de herramientas */
 .herramientas {
   display: flex;

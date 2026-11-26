@@ -9,6 +9,7 @@ import {
   IconoCalendario,
   IconoCheckCirculo,
   IconoCheckDoble,
+  IconoReloj,
   IconoSol,
 } from '../../components/admin/IconosKpi';
 import MenuAccionesCita from '../../components/admin/MenuAccionesCita';
@@ -106,6 +107,7 @@ export default function CitasAdminPage() {
   const {
     citas,
     cargando,
+    recargando,
     error,
     recargar,
     cancelar,
@@ -274,10 +276,16 @@ export default function CitasAdminPage() {
           </p>
         </div>
 
-        <Boton variante="secundario" onClick={() => navegar('/reservar')}>
-          <IconoCalendario />
-          Agendar cita
-        </Boton>
+        <div className={styles.accionesCabecera}>
+          <Boton variante="secundario" onClick={recargar} cargando={recargando}>
+            <IconoReloj />
+            Actualizar
+          </Boton>
+          <Boton variante="secundario" onClick={() => navegar('/reservar')}>
+            <IconoCalendario />
+            Agendar cita
+          </Boton>
+        </div>
       </header>
 
       <dl className={page.resumen} aria-label="Resumen de citas">
