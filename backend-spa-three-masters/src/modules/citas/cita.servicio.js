@@ -239,7 +239,7 @@ export class CitaServicio {
             fechaNormalizada
         );
 
-        const intervalos = 15;
+        const intervalos = 60;
         const inicioMinutos = Hora.aMinutos(horarioDelDia.horaInicio);
         const finMinutos = Hora.aMinutos(horarioDelDia.horaFin);
         const slots = [];

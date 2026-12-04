@@ -21,6 +21,7 @@ export class CategoriaServicio {
 
   async crearCategoria(datos) {
     const nombre = await this.validarNombre(datos?.nombre);
+    
     return await this.categoriaRepositorio.crearCategoria({ ...datos, nombre });
   }
 

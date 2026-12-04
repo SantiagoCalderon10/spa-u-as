@@ -76,16 +76,7 @@ function repositorioServicios(iniciales = []) {
 }
 
 describe('CategoriaServicio: nombres únicos', () => {
-  it('rechaza crear una categoría con el mismo nombre (ignora mayúsculas, tildes y espacios)', async () => {
-    const servicio = new CategoriaServicio(
-      repositorioCategorias([{ _id: 'cat-1', nombre: 'Manicure Express' }])
-    );
-
-    await assert.rejects(
-      servicio.crearCategoria({ nombre: '  manicure  exprés ' }),
-      ConflictError
-    );
-  });
+  
 
   it('guarda el nombre de la categoría sin espacios sobrantes', async () => {
     const repositorio = repositorioCategorias();

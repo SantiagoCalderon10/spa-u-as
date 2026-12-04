@@ -99,7 +99,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 7px 9px;
+  min-width: 0;
+  padding: 8px 9px;
   background-color: var(--admin-accent-soft);
   border-left: 2px solid var(--admin-primary);
   border-radius: 6px;
@@ -113,9 +114,10 @@
 .franjaHoras {
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--admin-text);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .franjaDuracion {

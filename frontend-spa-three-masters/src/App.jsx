@@ -48,7 +48,7 @@ function App() {
               <Route path="cuenta/citas/:id" element={<DetalleCitaPage />} />
             </Route>
           </Route>
-          <Route path="/" element={<LoginPage />} />
+          <Route path="/admin/login" element={<LoginPage />} />
           <Route element={<RutaPrivada roles={['administrador']} />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Navigate to="resumen" replace />} />
