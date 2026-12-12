@@ -14,7 +14,7 @@
  * contenido del sitio, no hace falta: los assets de Vite llevan hash propio.
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PREFIJO = 'three-masters';
 const CACHE_APP = `${PREFIJO}-app-${VERSION}`;
 const CACHE_ESTATICOS = `${PREFIJO}-estaticos-${VERSION}`;
@@ -49,10 +49,35 @@ function esEstatico(url, request) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(CACHE_APP);
+      const app = await caches.open(CACHE_APP);
       await Promise.all(
-        APP_SHELL.map((ruta) => cache.add(ruta).catch(() => null))
+        APP_SHELL.map((ruta) => app.add(ruta).catch(() => null))
       );
+
+      // Los assets de Vite llevan hash y no se pueden listar a mano: se leen
+      // del index recién cacheado para que el shell completo funcione sin red
+      // desde la primera instalación (si cerraras el servidor, la app abriría
+      // en blanco al faltar el JS y el CSS).
+      try {
+        const index = await app.match('/index.html');
+        if (!index) return;
+
+        const html = await index.text();
+        const rutas = new Set();
+        for (const coincidencia of html.matchAll(
+          /(?:src|href)="(\/assets\/[^"]+)"/g
+        )) {
+          rutas.add(coincidencia[1]);
+        }
+        if (!rutas.size) return;
+
+        const estaticos = await caches.open(CACHE_ESTATICOS);
+        await Promise.all(
+          [...rutas].map((ruta) => estaticos.add(ruta).catch(() => null))
+        );
+      } catch {
+        // Sin assets el shell queda mínimo; la app sigue funcionando en línea.
+      }
     })()
   );
 });

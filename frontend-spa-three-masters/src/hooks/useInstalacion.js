@@ -39,6 +39,7 @@ function detectarIos() {
 export default function useInstalacion() {
   const [evento, setEvento] = useState(() => eventoPendiente);
   const [instalada, setInstalada] = useState(enModoAplicacion);
+  const [cancelada, setCancelada] = useState(false);
   const [esIos] = useState(detectarIos);
 
   useEffect(() => {
@@ -47,12 +48,14 @@ export default function useInstalacion() {
       eventoNativo.preventDefault();
       eventoPendiente = eventoNativo;
       setEvento(eventoNativo);
+      setCancelada(false);
     };
 
     const alInstalar = () => {
       eventoPendiente = null;
       setInstalada(true);
       setEvento(null);
+      setCancelada(false);
     };
 
     const consulta = window.matchMedia?.(CONSULTA_APP);
@@ -78,13 +81,17 @@ export default function useInstalacion() {
     try {
       await evento.prompt();
       const eleccion = await evento.userChoice;
-      // El evento solo se puede usar una vez.
+      const aceptada = eleccion?.outcome === 'accepted';
+      // El evento solo se puede usar una vez: si se cancela, se explica la
+      // instalación manual en lugar de dejar el botón muerto.
       eventoPendiente = null;
       setEvento(null);
-      return eleccion?.outcome === 'accepted';
+      if (!aceptada) setCancelada(true);
+      return aceptada;
     } catch {
       eventoPendiente = null;
       setEvento(null);
+      setCancelada(true);
       return false;
     }
   }, [evento]);
@@ -93,6 +100,9 @@ export default function useInstalacion() {
     puedeInstalar: Boolean(evento),
     // iOS no expone beforeinstallprompt: se ofrecen instrucciones.
     puedeGuiar: esIos,
+    // El diálogo se abrió y no se completó: se muestra la guía manual.
+    cancelada,
+    esIos,
     instalada,
     instalar,
   };
