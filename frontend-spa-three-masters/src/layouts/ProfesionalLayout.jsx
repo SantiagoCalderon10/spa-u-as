@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import PageTransition from '../components/PageTransition/PageTransition';
 import { useAuth } from '../context/AuthContext';
+import { useConfiguracion } from '../context/ConfiguracionContext';
 import { inicialesDe } from '../utils/agenda';
 import styles from './AdminLayout.module.css';
 
@@ -110,6 +111,7 @@ export default function ProfesionalLayout() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const { usuario, cerrarSesion } = useAuth();
+  const { contenido } = useConfiguracion();
   const actual = enlaces.find(({ ruta }) => pathname.startsWith(ruta));
 
   const nombre = usuario?.nombrecompleto || usuario?.nombreusuario || 'Profesional';
@@ -123,7 +125,7 @@ export default function ProfesionalLayout() {
     <div className={styles.marco}>
       <aside className={styles.barra}>
         <div className={styles.marcaBloque}>
-          
+          <p className={styles.marca}>{contenido.marca.nombre}</p>
           <p className={styles.marcaNota}>Espacio profesional</p>
         </div>
 
@@ -158,7 +160,7 @@ export default function ProfesionalLayout() {
               <IconoFlecha />
             </Link>
           </div>
-          <p className={styles.pieNota}>Three Masters · Versión 1.0</p>
+          <p className={styles.pieNota}>{contenido.marca.nombre} · Versión 1.0</p>
         </div>
       </aside>
 

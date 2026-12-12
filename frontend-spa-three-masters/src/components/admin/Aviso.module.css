@@ -13,14 +13,14 @@
 
 .exito {
   background-color: var(--admin-success-bg);
-  border-color: #cfdecf;
+  border-color: var(--color-positive-border);
   color: var(--admin-success-text);
 }
 
 .error {
   background-color: var(--admin-danger-soft);
-  border-color: #ecc7ce;
-  color: #661f2c;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-strong);
 }
 
 .mensaje {

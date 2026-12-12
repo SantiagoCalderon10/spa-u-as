@@ -4,6 +4,7 @@ import Boton from '../../components/admin/Boton';
 import Campo from '../../components/admin/Campo';
 import CampoContrasena from '../../components/CampoContrasena';
 import { useAuth } from '../../context/AuthContext';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { mensajeDeError } from '../../utils/catalogo';
 import { MENSAJES, correoValido, normalizarCorreo } from '../../utils/validacion';
 import formulario from '../../components/admin/Formulario.module.css';
@@ -11,6 +12,7 @@ import styles from './LoginPage.module.css';
 
 export default function LoginPage() {
   const { usuario, iniciarSesion, cerrarSesion } = useAuth();
+  const { contenido } = useConfiguracion();
   const navegar = useNavigate();
   const ubicacion = useLocation();
 
@@ -92,7 +94,7 @@ export default function LoginPage() {
     <main className={styles.pantalla}>
       <section className={styles.tarjeta} aria-labelledby="titulo-login">
         <Link to="/" className={styles.marca}>
-          Three Masters
+          {contenido.marca.nombre}
         </Link>
 
         <p className={styles.etiqueta}>Espacio de gestión</p>

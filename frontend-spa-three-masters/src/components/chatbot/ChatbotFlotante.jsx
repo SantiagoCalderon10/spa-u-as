@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { enviarMensajeChatbot } from '../../api/chatbotService';
 import { CHATBOT } from '../../content/chatbot';
-import { CONTACTO } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { mensajeDeError } from '../../utils/catalogo';
 import styles from './ChatbotFlotante.module.css';
 
@@ -14,6 +14,9 @@ function crearMensaje(autor, texto, acciones = []) {
 }
 
 export default function ChatbotFlotante() {
+  const { contenido } = useConfiguracion();
+  const whatsapp = contenido.contacto.telefono.whatsapp;
+  const saludo = CHATBOT.saludo.replace('{negocio}', contenido.marca.nombre);
   const [abierto, setAbierto] = useState(false);
   const [mensajes, setMensajes] = useState(() => [
     crearMensaje(
@@ -77,11 +80,12 @@ export default function ChatbotFlotante() {
     const clave = `${accion.tipo}-${indice}`;
 
     if (accion.tipo === 'whatsapp') {
+      if (!whatsapp) return null;
       return (
         <a
           key={clave}
           className={styles.accion}
-          href={CONTACTO.telefono.whatsapp}
+          href={whatsapp}
           target="_blank"
           rel="noreferrer"
         >
@@ -130,7 +134,9 @@ export default function ChatbotFlotante() {
                   mensaje.autor === 'usuario' ? styles.usuario : styles.bot
                 }`}
               >
-                <p className={styles.texto}>{mensaje.texto}</p>
+                <p className={styles.texto}>
+                  {mensaje.texto === CHATBOT.saludo ? saludo : mensaje.texto}
+                </p>
                 {mensaje.acciones.length > 0 && (
                   <div className={styles.acciones}>
                     {mensaje.acciones.map(renderAccion)}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CONTACTO } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import styles from './ContactoSection.module.css';
 
 function IconoTelefono() {
@@ -86,75 +86,88 @@ const PASOS = [
 ];
 
 export default function ContactoSection() {
+  const { contenido } = useConfiguracion();
+  const { contacto } = contenido;
+  const instagram = contacto.redes.instagram;
+  const facebook = contacto.redes.facebook;
+
   return (
     <section id="contacto" className={styles.section} aria-labelledby="contacto-title">
       <div className={styles.container}>
         <div className={styles.info}>
           <header className={styles.infoHeader}>
-            <p className={styles.eyebrow}>{CONTACTO.antetitulo}</p>
+            <p className={styles.eyebrow}>{contacto.antetitulo}</p>
             <h2 id="contacto-title" className={styles.title}>
-              {CONTACTO.titulo}
+              {contacto.titulo}
             </h2>
             <p className={styles.description}>
-              {CONTACTO.descripcion}
+              {contacto.descripcion}
             </p>
           </header>
 
           <div className={styles.channels}>
-            <a className={styles.channel} href={CONTACTO.telefono.enlace}>
-              <div className={styles.channelSymbol}>
-                <IconoTelefono />
-              </div>
-              <div>
-                <p className={styles.channelTitle}>{CONTACTO.telefono.etiqueta}</p>
-                <p className={styles.channelValue}>{CONTACTO.telefono.valor}</p>
-              </div>
-            </a>
+            {contacto.telefono.enlace && (
+              <a className={styles.channel} href={contacto.telefono.enlace}>
+                <div className={styles.channelSymbol}>
+                  <IconoTelefono />
+                </div>
+                <div>
+                  <p className={styles.channelTitle}>{contacto.telefono.etiqueta}</p>
+                  <p className={styles.channelValue}>{contacto.telefono.valor}</p>
+                </div>
+              </a>
+            )}
 
-            <a
-              className={styles.channel}
-              href={CONTACTO.telefono.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className={styles.channelSymbol}>
-                <IconoWhatsApp />
-              </div>
-              <div>
-                <p className={styles.channelTitle}>WhatsApp</p>
-                <p className={styles.channelValue}>Agenda y resuelve tus dudas por chat</p>
-              </div>
-            </a>
+            {contacto.telefono.whatsapp && (
+              <a
+                className={styles.channel}
+                href={contacto.telefono.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div className={styles.channelSymbol}>
+                  <IconoWhatsApp />
+                </div>
+                <div>
+                  <p className={styles.channelTitle}>WhatsApp</p>
+                  <p className={styles.channelValue}>Agenda y resuelve tus dudas por chat</p>
+                </div>
+              </a>
+            )}
 
-            <a
-              className={styles.channel}
-              href={CONTACTO.redes.instagram.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className={styles.channelSymbol}>
-                <IconoInstagram />
-              </div>
-              <div>
-                <p className={styles.channelTitle}>{CONTACTO.redes.instagram.etiqueta}</p>
-                <p className={styles.channelValue}>{CONTACTO.redes.instagram.usuario}</p>
-              </div>
-            </a>
+            {instagram?.url && (
+              <a
+                className={styles.channel}
+                href={instagram.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div className={styles.channelSymbol}>
+                  <IconoInstagram />
+                </div>
+                <div>
+                  <p className={styles.channelTitle}>{instagram.etiqueta}</p>
+                  <p className={styles.channelValue}>{instagram.usuario}</p>
+                </div>
+              </a>
+            )}
 
-            <a
-              className={styles.channel}
-              href={CONTACTO.redes.facebook.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className={styles.channelSymbol}>
-                <IconoFacebook />
-              </div>
-              <div>
-                <p className={styles.channelTitle}>{CONTACTO.redes.facebook.etiqueta}</p>
-                <p className={styles.channelValue}>{CONTACTO.redes.facebook.usuario}</p>
-              </div>
-            </a>
+            {facebook?.url && (
+              <a
+                className={styles.channel}
+                href={facebook.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div className={styles.channelSymbol}>
+                  <IconoFacebook />
+                </div>
+                <div>
+                  <p className={styles.channelTitle}>{facebook.etiqueta}</p>
+                  <p className={styles.channelValue}>{facebook.usuario}</p>
+                </div>
+              </a>
+            )}
           </div>
         </div>
 

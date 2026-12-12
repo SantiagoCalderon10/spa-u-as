@@ -156,16 +156,52 @@ export function enlaceWhatsApp(telefono, mensaje) {
 }
 
 /** Mensaje que recibe la clienta con el enlace único de su cita. */
-export function mensajeEnlaceCita({ nombre, servicio, profesional, fecha, hora, enlace }) {
+export function mensajeEnlaceCita({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  enlace,
+  negocio,
+}) {
   const saludo = nombre ? `Hola ${nombre}, ` : 'Hola, ';
   const detalles = [servicio, profesional].filter(Boolean).join(' con ');
   const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
 
   return [
-    `${saludo}tu cita en Three Masters quedó agendada.`,
+    `${saludo}tu cita en ${marca} quedó agendada.`,
     detalles ? `Servicio: ${detalles}.` : '',
     `Fecha: ${cuando}.`,
     `Revisa el detalle o cancela aquí: ${enlace}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * Recordatorio que administración puede enviar desde la agenda del día.
+ * Tampoco depende del enlace único: lleva los datos para leerlos en el chat.
+ */
+export function mensajeRecordatorioCita({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  negocio,
+}) {
+  const saludo = nombre ? `Hola ${nombre}, ` : 'Hola, ';
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `${saludo}te recordamos tu cita en ${marca}.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Fecha: ${cuando}.`,
+    'Si necesitas reprogramar o cancelar, respóndenos por este mismo chat.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -176,13 +212,22 @@ export function mensajeEnlaceCita({ nombre, servicio, profesional, fecha, hora, 
  * cancelan su cita. No depende del enlace único: incluye los datos y el
  * motivo para que pueda leerlo directo en WhatsApp.
  */
-export function mensajeCitaCancelada({ nombre, servicio, profesional, fecha, hora, motivo }) {
+export function mensajeCitaCancelada({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  motivo,
+  negocio,
+}) {
   const saludo = nombre ? `Hola ${nombre}, ` : 'Hola, ';
   const detalles = [servicio, profesional].filter(Boolean).join(' con ');
   const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
 
   return [
-    `${saludo}te informamos que tu cita en Three Masters fue cancelada.`,
+    `${saludo}te informamos que tu cita en ${marca} fue cancelada.`,
     detalles ? `Servicio: ${detalles}.` : '',
     `Fecha: ${cuando}.`,
     motivo ? `Motivo: ${motivo}.` : '',

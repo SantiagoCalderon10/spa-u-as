@@ -1,0 +1,530 @@
+/*
+ * Vista de calendario por día de la agenda administrativa.
+ * Una columna por profesional y una línea de tiempo compartida: los turnos
+ * se ven claros, las horas fuera de turno quedan tramadas, los huecos libres
+ * con borde punteado y las citas se posicionan según su hora real.
+ */
+
+.calendario {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background-color: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.navegacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.navBoton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 9px;
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 50%;
+  color: var(--admin-primary);
+  font-family: var(--admin-font-sans);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+
+.navBoton:hover:not(:disabled) {
+  background-color: var(--tone-tint);
+  border-color: var(--admin-primary);
+}
+
+.navBoton:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 2px;
+}
+
+.navBoton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.navHoy {
+  border-radius: var(--admin-radius-control);
+  font-weight: 600;
+}
+
+.fechaBloque {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.fecha {
+  font-family: var(--admin-font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--admin-text);
+}
+
+.resumenDia {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--admin-text-muted);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leyendaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--admin-text-muted);
+}
+
+.leyendaPunto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--admin-primary);
+}
+
+.leyendaPunto[data-estado='completada'] {
+  background-color: var(--admin-success-text);
+}
+
+.leyendaPunto[data-estado='no_asistio'] {
+  background-color: var(--color-warning);
+}
+
+.leyendaPunto[data-estado='cancelada'] {
+  background-color: var(--admin-danger);
+}
+
+/* ---------------------------------------------------------- Cuadrícula */
+
+.marco {
+  max-height: clamp(420px, 68vh, 820px);
+  overflow: auto;
+  background-color: var(--admin-surface);
+  scrollbar-width: thin;
+}
+
+.grilla {
+  display: grid;
+}
+
+.esquina {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  min-height: 58px;
+  background-color: var(--admin-surface);
+  border-right: 1px solid var(--admin-border);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.colCabecera {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 11px 14px;
+  background-color: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  border-left: 1px solid var(--admin-border);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background-color: var(--admin-accent-soft);
+  border: 1px solid var(--admin-accent-border);
+  border-radius: 50%;
+  color: var(--admin-primary-dark);
+  font-family: var(--admin-font-sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.colTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.colNombre {
+  overflow: hidden;
+  font-family: var(--admin-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.colMeta {
+  overflow: hidden;
+  font-size: 10.5px;
+  color: var(--admin-text-subtle);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.eje {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background-color: var(--admin-surface);
+  border-right: 1px solid var(--admin-border);
+}
+
+.horaEtiqueta {
+  position: absolute;
+  right: 8px;
+  padding-top: 2px;
+  color: var(--admin-text-subtle);
+  font-family: var(--admin-font-sans);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ahoraEtiqueta {
+  position: absolute;
+  right: 5px;
+  z-index: 2;
+  padding: 1px 5px;
+  background-color: var(--admin-danger);
+  border-radius: 4px;
+  color: var(--color-text-inverse);
+  font-family: var(--admin-font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.columna {
+  position: relative;
+  min-width: 0;
+  background-color: var(--admin-bg);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--admin-text) 3%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  border-left: 1px solid var(--admin-border);
+}
+
+.rejillaHoraria {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      var(--admin-border) 0 1px,
+      transparent 1px var(--px-hora)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--px-hora) / 2),
+      color-mix(in srgb, var(--admin-border) 55%, transparent)
+        calc(var(--px-hora) / 2) calc(var(--px-hora) / 2 + 1px),
+      transparent calc(var(--px-hora) / 2 + 1px) var(--px-hora)
+    );
+  pointer-events: none;
+}
+
+.turno {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  z-index: 0;
+  background-color: var(--admin-surface);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--admin-border);
+}
+
+.libre {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--admin-accent-soft) 32%, transparent);
+  border: 1px dashed var(--admin-accent-border);
+  border-radius: 8px;
+  color: var(--admin-text-subtle);
+  font-family: var(--admin-font-sans);
+  font-size: 10.5px;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.libre span {
+  padding: 1px 6px;
+  background-color: var(--admin-surface);
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------- Citas */
+
+.cita {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  padding: 4px 8px;
+  background-color: color-mix(in srgb, var(--admin-primary) 10%, var(--admin-surface));
+  border: 1px solid color-mix(in srgb, var(--admin-primary) 28%, transparent);
+  border-left: 3px solid var(--admin-primary);
+  border-radius: 8px;
+  color: var(--admin-text);
+  font-family: var(--admin-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast) var(--ease-out-soft),
+    box-shadow var(--motion-fast) var(--ease-out-soft),
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.cita:hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--admin-primary) 16%, var(--admin-surface));
+  border-color: var(--admin-primary);
+  box-shadow: var(--tone-shadow-brand-md);
+}
+
+.cita:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 1px;
+}
+
+.citaHora {
+  color: var(--admin-primary-dark);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.citaCliente {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.citaServicio {
+  overflow: hidden;
+  color: var(--admin-text-muted);
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cita[data-estado='completada'] {
+  background-color: var(--admin-success-bg);
+  border-color: color-mix(in srgb, var(--admin-success-text) 26%, transparent);
+  border-left-color: var(--admin-success-text);
+}
+
+.cita[data-estado='completada']:hover {
+  background-color: color-mix(in srgb, var(--admin-success-bg) 82%, #ffffff);
+  border-color: var(--admin-success-text);
+}
+
+.cita[data-estado='completada'] .citaHora {
+  color: var(--admin-success-text);
+}
+
+.cita[data-estado='no_asistio'] {
+  background-color: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+  border-left-color: var(--color-warning);
+}
+
+.cita[data-estado='no_asistio']:hover {
+  background-color: color-mix(in srgb, var(--color-warning-soft) 82%, #ffffff);
+  border-color: var(--color-warning);
+}
+
+.cita[data-estado='no_asistio'] .citaHora {
+  color: var(--color-warning);
+}
+
+.cita[data-estado='cancelada'] {
+  background-color: var(--admin-danger-soft);
+  border-color: var(--color-danger-border);
+  border-left-color: var(--admin-danger);
+  border-style: dashed;
+  border-left-style: solid;
+  opacity: 0.72;
+}
+
+.cita[data-estado='cancelada']:hover {
+  background-color: color-mix(in srgb, var(--admin-danger-soft) 82%, #ffffff);
+  border-color: var(--admin-danger);
+  opacity: 1;
+}
+
+.cita[data-estado='cancelada'] .citaHora {
+  color: var(--admin-danger);
+}
+
+.cita[data-estado='cancelada'] .citaCliente {
+  color: var(--admin-danger);
+  text-decoration: line-through;
+}
+
+.ahoraLinea {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  height: 2px;
+  background-color: var(--admin-danger);
+  pointer-events: none;
+}
+
+.ahoraLinea::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--admin-danger);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+/* ------------------------------------------------- Estados vacíos */
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.vacioTitulo {
+  font-family: var(--admin-font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.vacioTexto {
+  max-width: 48ch;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--admin-text-muted);
+}
+
+.vacioBoton {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 9px 16px;
+  background-color: var(--admin-primary);
+  border-radius: var(--admin-radius-control);
+  color: var(--color-text-inverse);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.vacioBoton:hover {
+  background-color: var(--admin-primary-dark);
+}
+
+.esqueleto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  min-height: 320px;
+  padding: 18px;
+  background-color: var(--admin-bg);
+}
+
+.esqueletoColumna {
+  border-radius: var(--admin-radius-item);
+  background-color: var(--admin-surface);
+}
+
+@media (max-width: 720px) {
+  .encabezado {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .fecha {
+    font-size: 1.15rem;
+  }
+
+  .leyenda {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cita,
+  .navBoton,
+  .vacioBoton {
+    transition: none;
+  }
+
+  .cita:hover {
+    transform: none;
+  }
+}

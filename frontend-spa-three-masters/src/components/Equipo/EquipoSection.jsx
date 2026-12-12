@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { EQUIPO } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { useProfesionales } from '../../hooks/useProfesionales';
 import { inicialesDe, nombreDeProfesional } from '../../utils/agenda';
 import styles from './EquipoSection.module.css';
@@ -58,7 +58,7 @@ function especialidadesDe(profesional) {
     .join(' · ');
 }
 
-function TarjetaEquipo({ profesional, ariaHidden = false }) {
+function TarjetaEquipo({ profesional, ariaHidden = false, nombreMarca }) {
   const nombre = nombreDeProfesional(profesional);
   const especialidades = especialidadesDe(profesional);
   const anios = Number(profesional.anioExperiencia) || 0;
@@ -72,7 +72,7 @@ function TarjetaEquipo({ profesional, ariaHidden = false }) {
         <p className={styles.experience}>
           {anios > 0
             ? `${anios} ${anios === 1 ? 'año' : 'años'} de experiencia`
-            : 'Equipo Three Masters'}
+            : `Equipo ${nombreMarca}`}
         </p>
       </div>
     </li>
@@ -114,6 +114,10 @@ function IconoFlecha({ sentido }) {
 }
 
 export default function EquipoSection() {
+  const { contenido } = useConfiguracion();
+  const { equipo } = contenido;
+  const nombreMarca = contenido.marca.nombre;
+
   const { profesionales, cargando, error } = useProfesionales();
   const total = profesionales.length;
 
@@ -298,9 +302,9 @@ export default function EquipoSection() {
     <section id="equipo" className={styles.section} aria-labelledby="equipo-title">
       <div className={styles.container}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>{EQUIPO.antetitulo}</p>
+          <p className={styles.eyebrow}>{equipo.antetitulo}</p>
           <h2 id="equipo-title" className={styles.title}>
-            {EQUIPO.titulo}
+            {equipo.titulo}
           </h2>
         </header>
 
@@ -321,7 +325,11 @@ export default function EquipoSection() {
         {hayProfesionales && !desborda && (
           <ul className={styles.grid}>
             {profesionales.map((profesional) => (
-              <TarjetaEquipo key={profesional._id} profesional={profesional} />
+              <TarjetaEquipo
+                key={profesional._id}
+                profesional={profesional}
+                nombreMarca={nombreMarca}
+              />
             ))}
           </ul>
         )}
@@ -356,6 +364,7 @@ export default function EquipoSection() {
                     <TarjetaEquipo
                       key={`${profesional._id}-${copia}`}
                       profesional={profesional}
+                      nombreMarca={nombreMarca}
                       ariaHidden={copia > 0}
                     />
                   ))

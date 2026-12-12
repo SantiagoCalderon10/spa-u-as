@@ -57,6 +57,7 @@ Los artefactos del proceso (34 historias de usuario, dos sprint backlogs con 120
 ### 👑 Para la Administración
 * **Dashboard Ejecutivo con Filtros Temporales:** KPIs en tiempo real (citas totales, confirmadas, completadas, ingresos recaudados) con selector reactivo: *Esta semana*, *Este mes*, *Este año* e *Histórico*.
 * **Calendario Interactivo con Sincronización Bidireccional:** Visualizador mensual con indicador de días con citas; al seleccionar un día actúa como filtro y lista las citas en estricto orden cronológico.
+* **Vista Calendario por Día:** Conmutador Tabla/Calendario en la agenda. Cada día se dibuja como una línea de tiempo con una columna por profesional: turnos resaltados, horas fuera de turno atenuadas, huecos libres con su duración, citas posicionadas por hora real (con carril propio si se solapan), línea de la hora actual y detalle de cada cita con sus acciones y recordatorio por WhatsApp.
 * **Gestión Multimedia de Catálogo y Equipo:** Subida de imágenes persistentes a la nube (**Cloudinary**) mediante arrastrar y soltar con previsualización inmediata.
 * **Control Total de Horarios y Catálogo:** CRUD de servicios, categorías de atención y franjas horarias semanales por profesional.
 * **Canal Asistido de Notificaciones WhatsApp:** Generación instantánea de mensajes preformateados (`wa.me`) con detalles del servicio, horario y motivo de cancelación.
@@ -152,7 +153,7 @@ graph TD
 
 ## 🧪 Estrategia de Pruebas Unitarias (Backend)
 
-En cumplimiento de los requerimientos de verificación y validación formal de software, el sistema cuenta con **8 suites de pruebas unitarias dinámicas** ejecutadas con el runner nativo de Node.js (`node --test` y `node:assert/strict`):
+En cumplimiento de los requerimientos de verificación y validación formal de software, el sistema cuenta con **14 suites de pruebas unitarias dinámicas** ejecutadas con el runner nativo de Node.js (`node --test` y `node:assert/strict`):
 
 ```bash
 backend-spa-three-masters/test/
@@ -174,7 +175,7 @@ backend-spa-three-masters/tests/
 └── citas.test.js  # Flujo de CitaServicio: FN-03/04/06/07/19/24 y snapshot de la profesional
 ```
 
-**14 suites escritas.** El badge indica “escritas”, no “passing”: el entorno donde se generó esta documentación no pudo ejecutar los comandos (el shell devolvía código 9 sin salida). Para verificarlas:
+**Estado actual: 173 pruebas** (`node --test`). Para verificarlas:
 
 ```bash
 cd backend-spa-three-masters
@@ -190,7 +191,7 @@ npm test
 | **Público / Invitada** | `/`, `/reservar`, `/cita/:token`, `/cuenta` | Consulta de catálogo y equipo, reserva en tiempo real sin cuenta previa, consulta y cancelación asistida por token criptográfico. |
 | **Clienta Registrada** | `/cuenta/perfil`, `/cuenta/citas/:id` | Historial completo de citas propias, edición de perfil y cancelación autenticada. |
 | **Profesional** | `/profesional/agenda` | Agenda en tiempo real, consulta de clientas y servicios asignados, cancelación de citas con motivo obligatorio. |
-| **Administrador** | `/admin/*` (`resumen`, `citas`, `servicios`, `categorias`, `profesionales`, `horarios`) | Control total del sistema, analítica ejecutiva dinámica con filtros temporales, reprogramación de citas, carga de fotos a CDN y control de catálogo/personal. |
+| **Administrador** | `/admin/*` (`resumen`, `citas`, `servicios`, `categorias`, `profesionales`, `horarios`, `negocio`) | Control total del sistema, analítica ejecutiva dinámica con filtros temporales, reprogramación de citas, carga de fotos a CDN, configuración de la identidad, fotos de la landing y tema del negocio, y control de catálogo/personal. |
 
 ---
 
@@ -207,6 +208,7 @@ spa-uñas/
 │   │   │   ├── citas/                # Núcleo de citas, estados y disponibilidad
 │   │   │   ├── clientes/             # Ficha de clientas y sincronización de cuentas
 │   │   │   ├── horarios/             # Turnos semanales por profesional
+│   │   │   ├── negocio/              # Identidad, contacto, fotos, tema y textos por instancia
 │   │   │   ├── profesionales/        # Perfiles profesionales y especialidades
 │   │   │   ├── servicios/            # Catálogo de servicios y tarifas
 │   │   │   ├── uploads/              # Carga de fotos a Cloudinary
@@ -224,12 +226,18 @@ spa-uñas/
 │   │   ├── api/                      # Clientes Axios y endpoints de servicios
 │   │   ├── assets/                   # Recursos estáticos y logotipos
 │   │   ├── components/               # Componentes reutilizables (admin, layout, modal, etc.)
-│   │   ├── context/                  # AuthContext (gestión global de sesión)
+│   │   ├── context/                  # AuthContext (sesión) y ConfiguracionContext (negocio y tema)
+│   │   ├── hooks/                    # useInstalacion (PWA: beforeinstallprompt y modo instalado)
 │   │   ├── pages/                    # Vistas (públicas, clientas, admin, profesional)
-│   │   ├── utils/                    # Adaptadores de WhatsApp, fechas y sesiones
+│   │   ├── utils/                    # WhatsApp, fechas, validación, temas y registro del PWA
 │   │   ├── App.jsx                   # Definición de rutas y jerarquía de vistas
 │   │   └── index.css                 # Variables de diseño temáticas
-│   ├── vercel.json                   # Reglas de reescritura para enrutamiento SPA
+│   ├── public/
+│   │   ├── manifest.webmanifest      # Manifiesto PWA (nombre, iconos, atajos)
+│   │   ├── sw.js                     # Service worker (app shell y modo offline)
+│   │   ├── offline.html              # Página de respaldo sin conexión
+│   │   └── icons/                    # Iconos instalables (SVG normal y maskable)
+│   ├── vercel.json                   # Reescrituras SPA y cabeceras del PWA
 │   ├── vite.config.js
 │   └── package.json
 │
@@ -288,7 +296,13 @@ cd spa-three-masters
    npm run seed:admin
    ```
 
-5. Inicia el servidor en modo desarrollo:
+5. Siembra la identidad y el tema del salón (nombre, contacto, redes, textos). Acepta `--dry-run` para revisar y `--force` para sobrescribir una configuración existente:
+   ```bash
+   npm run seed:negocio
+   ```
+   *Sin este paso la app funciona con los textos de respaldo de Three Masters; una vez sembrada, todo se edita en `/admin/negocio`.*
+
+6. Inicia el servidor en modo desarrollo:
    ```bash
    npm run dev
    ```
@@ -314,6 +328,42 @@ cd spa-three-masters
    npm run dev
    ```
    *La aplicación estará disponible en `http://localhost:5173`.*
+
+---
+
+## 📱 PWA: Instalación y Modo Offline
+
+La aplicación es instalable sin agregar dependencias de build: el manifiesto y el service worker viven en `public/` y se sirven tal cual.
+
+| Archivo | Función |
+| :--- | :--- |
+| [`public/manifest.webmanifest`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/public/manifest.webmanifest) | Nombre, colores, iconos, atajos (`/reservar`, `/cuenta`) y `display: standalone`. |
+| [`public/sw.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/public/sw.js) | App shell cacheado; navegaciones red-primero con respaldo local; assets, imágenes y fuentes cache-primero; la API nunca se intercepta. |
+| [`public/offline.html`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/public/offline.html) | Aviso de “sin conexión” con botón para reintentar. |
+| [`public/icons/`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/public/icons) | `icono.svg` (uso general) e `icono-maskable.svg` (zona segura para Android). |
+| [`src/utils/pwa.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/utils/pwa.js) | Registra el service worker solo en la build de producción y expone `activarVersionNueva()`. |
+| [`src/hooks/useInstalacion.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/hooks/useInstalacion.js) | Escucha `beforeinstallprompt`, detecta el modo instalado y distingue iOS para guiar la instalación manual. |
+| [`src/components/InstalarApp/InstalarApp.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/InstalarApp/InstalarApp.jsx) | Botón **Instalar app** en el pie de la landing (oscuro) y en el panel (claro); en iOS despliega los pasos manuales. |
+| [`src/components/AvisoActualizacion/AvisoActualizacion.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/AvisoActualizacion/AvisoActualizacion.jsx) | Aviso de “nueva versión”: activa el service worker en espera (`activarVersionNueva`) y recarga. |
+| [`src/utils/tema.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/utils/tema.js) | `aplicarTema()` sincroniza `<meta name="theme-color">` con el preset del negocio. |
+
+**Probar en local.** El service worker solo se registra en producción y `localhost` cuenta como contexto seguro:
+
+```bash
+npm run build
+npm run preview
+```
+
+En Chrome: *DevTools → Application → Manifest* (sin errores de instalabilidad), *Application → Service Workers* (activo) y *Lighthouse → PWA*. El botón **Instalar app** aparece en el pie del sitio (y en el panel de administración) cuando Chrome ya ofrece la instalación; en iOS muestra los pasos manuales. Para probar sin red: *DevTools → Network → Offline* y recargar; el shell aparece desde la caché y la agenda avisa que no hay datos.
+
+**Actualizaciones.** Tras desplegar, sube `VERSION` en `public/sw.js` solo si cambió la estrategia; para contenido basta con el hash de Vite. El service worker nuevo queda en espera y la app muestra el aviso **“Hay una versión nueva”** abajo a la izquierda: al pulsar **Actualizar** se activa, toma el control y recarga, sin que nadie quede atrapado en una versión vieja.
+
+**Límites y despliegue.**
+* Sin conexión solo hay *app shell*: catálogo, disponibilidad y panel necesitan la API. No se cachean respuestas del backend a propósito.
+* El sitio debe servirse por **HTTPS** (Vercel ya lo hace); `vercel.json` añade `Cache-Control: must-revalidate` a `sw.js`, `manifest.webmanifest` y `offline.html` para que una actualización llegue en la siguiente visita.
+* Al cambiar la estrategia de caché del service worker, sube `VERSION` en `public/sw.js`.
+* iOS instala desde *Compartir → Añadir a inicio* y usa `/logo.jpg` como `apple-touch-icon`.
+* Cada instancia debe ajustar `name`, `short_name`, `description`, `background_color` y `theme_color` en el manifiesto: es un archivo estático y no lee la configuración del negocio. Los iconos aceptados por Chromium son PNG, SVG o WebP con `sizes`; para un lanzador Android con icono raster, exporta `icono-192.png` e `icono-512.png` y agrégalos al arreglo `icons`.
 
 ---
 

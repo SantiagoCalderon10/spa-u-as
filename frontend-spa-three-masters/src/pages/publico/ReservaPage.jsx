@@ -4,6 +4,7 @@ import TextoExpandible from '../../components/TextoExpandible';
 import { crearCitaPublica, obtenerDisponibilidad } from '../../api/citaService';
 import { getHorarios } from '../../api/horarioService';
 import { useAuth } from '../../context/AuthContext';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { useProfesionales } from '../../hooks/useProfesionales';
 import { useServicios } from '../../hooks/useServicios';
 import { inicialesDe, nombreDeProfesional } from '../../utils/agenda';
@@ -227,6 +228,7 @@ async function copiarTexto(texto) {
 
 export default function ReservaPage() {
   const [parametros] = useSearchParams();
+  const { contenido } = useConfiguracion();
   const servicioInicial = parametros.get('servicio') || '';
 
   const { servicios, cargando: cargandoServicios, error: errorServicios, recargar: recargarServicios } = useServicios();
@@ -436,6 +438,7 @@ export default function ReservaPage() {
         fecha,
         hora,
         enlace: enlaceCita,
+        negocio: contenido.marca.nombre,
       })
     : '';
 
@@ -459,7 +462,7 @@ export default function ReservaPage() {
 
     try {
       await navigator.share({
-        title: 'Mi cita en Three Masters',
+        title: `Mi cita en ${contenido.marca.nombre}`,
         text: mensajeCita,
       });
       setEstadoEnvio('compartido');

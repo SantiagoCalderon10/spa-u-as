@@ -61,7 +61,7 @@
   padding: 2rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-md);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 .asideTitle {
@@ -117,7 +117,7 @@
   padding: 0.3rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-pill);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 .tab {
@@ -219,7 +219,7 @@
 .input:focus {
   border-color: var(--catalog-wine);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(120, 62, 80, 0.12);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .input[aria-invalid='true'] {
@@ -250,7 +250,7 @@
   border: 1px solid var(--catalog-wine);
   border-radius: var(--radius-sm);
   background-color: var(--catalog-wine);
-  box-shadow: 0 4px 12px rgba(120, 62, 80, 0.16);
+  box-shadow: 0 4px 12px var(--tone-shadow-brand);
   font-family: var(--catalog-font-label);
   font-size: 13px;
   font-weight: 600;
@@ -258,25 +258,25 @@
   color: #ffffff;
   cursor: pointer;
   transition:
-    filter var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
     transform var(--motion-base) var(--ease-out-soft),
     box-shadow var(--motion-base) var(--ease-out-soft);
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background-color: color-mix(in srgb, var(--catalog-wine) 90%, #000);
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(120, 62, 80, 0.24);
+  box-shadow: 0 10px 22px var(--tone-shadow-brand-strong);
 }
 
 .primary:active:not(:disabled) {
   transform: translateY(0) scale(0.99);
-  box-shadow: 0 3px 8px rgba(120, 62, 80, 0.2);
+  box-shadow: 0 3px 8px var(--tone-shadow-brand);
 }
 
 .primary:disabled {
-  border-color: #cbb9bf;
-  background-color: #cbb9bf;
+  border-color: var(--tone-border-strong);
+  background-color: var(--tone-border-strong);
   box-shadow: none;
   cursor: not-allowed;
   transform: none;

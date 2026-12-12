@@ -4,8 +4,8 @@
   place-items: center;
   padding: 32px 20px;
   background:
-    radial-gradient(circle at 18% 12%, #f8e7ee 0%, transparent 46%),
-    radial-gradient(circle at 86% 88%, #efe1e7 0%, transparent 52%),
+    radial-gradient(circle at 18% 12%, var(--admin-accent-soft) 0%, transparent 46%),
+    radial-gradient(circle at 86% 88%, var(--tone-tint-strong) 0%, transparent 52%),
     var(--admin-bg);
   font-family: var(--admin-font-sans);
 }
@@ -68,7 +68,7 @@
   margin-bottom: 18px;
   padding: 11px 13px;
   background-color: var(--admin-danger-soft);
-  border: 1px solid #eccdd4;
+  border: 1px solid var(--admin-accent-border);
   border-radius: var(--admin-radius-control);
   font-size: 12.5px;
   font-weight: 600;

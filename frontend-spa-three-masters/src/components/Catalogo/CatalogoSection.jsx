@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import TextoExpandible from '../TextoExpandible';
 import { getCategorias } from '../../api/categoriaService';
 import { getServicios } from '../../api/servicioService';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { formatearDuracion, formatearPrecio, mensajeDeError } from '../../utils/catalogo';
 import { esObjectId } from '../../utils/reserva';
 import styles from './CatalogoSection.module.css';
@@ -171,6 +172,7 @@ function TarjetaServicio({ servicio, categoria, puedeReservar }) {
 }
 
 export default function CatalogoSection() {
+  const { contenido } = useConfiguracion();
   const [categorias, setCategorias] = useState([]);
   const [servicios, setServicios] = useState([]);
   const [categoriaActiva, setCategoriaActiva] = useState('todas');
@@ -283,7 +285,7 @@ export default function CatalogoSection() {
         {cargando ? (
           <div className={styles.state} role="status">
             <h3 className={styles.stateTitle}>Consultando la agenda del salón…</h3>
-            <p>Sincronizando el catálogo con el servidor de Three Masters.</p>
+            <p>Sincronizando el catálogo con el servidor de {contenido.marca.nombre}.</p>
           </div>
         ) : serviciosFiltrados.length === 0 ? (
           <div className={styles.state}>

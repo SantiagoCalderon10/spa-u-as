@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { cancelarCitaPorToken, obtenerCitaPorToken } from '../../api/citaService';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { nombreProfesionalDeCita } from '../../utils/citas';
 import { formatearPrecio, mensajeDeError } from '../../utils/catalogo';
 import { etiquetaEstado, formatearFechaCita, formatearHora } from '../../utils/reserva';
@@ -22,6 +23,7 @@ const QUIEN_CANCELA = {
 
 export default function CitaTokenPage() {
   const { token } = useParams();
+  const { contenido } = useConfiguracion();
 
   const [cita, setCita] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -82,7 +84,7 @@ export default function CitaTokenPage() {
       <div className={styles.container}>
         <header className={styles.header}>
           <p className={styles.eyebrow}>Enlace personal</p>
-          <h1 className={styles.title}>Tu cita en Three Masters.</h1>
+          <h1 className={styles.title}>Tu cita en {contenido.marca.nombre}.</h1>
           <p className={styles.subtitle}>
             Este enlace es único para tu cita. Guárdalo: con él puedes revisarla o cancelarla sin crear una cuenta.
           </p>

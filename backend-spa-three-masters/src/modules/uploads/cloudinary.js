@@ -13,6 +13,7 @@ cloudinary.config({
 export const CARPETAS_IMAGENES = Object.freeze({
   servicios: "three-masters/servicios",
   profesionales: "three-masters/profesionales",
+  negocio: "three-masters/negocio",
 });
 
 /**

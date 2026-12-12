@@ -3,8 +3,15 @@
  * Banda de 180px sobre #3D1E2B: mensaje 816px + botón 227×46.
  */
 .section {
+  position: relative;
+  overflow: hidden;
   padding: 52px clamp(1.25rem, 5.5vw, 80px);
   background-color: var(--landing-plum);
+  background-image:
+    radial-gradient(ellipse 55% 120% at 100% 50%, color-mix(in srgb, var(--hero-glow) 55%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 80% at 0% 50%, color-mix(in srgb, var(--hero-glow-warm) 45%, transparent) 0%, transparent 70%);
+  border-top: 1px solid color-mix(in srgb, var(--landing-accent-on-dark) 22%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--landing-accent-on-dark) 22%, transparent);
 }
 
 .container {
@@ -25,15 +32,26 @@
   max-width: 816px;
 }
 
-/* Inter 400 · 11px · #E8B8C8 */
+/* Antetítulo en acento cálido sobre fondo oscuro */
 .eyebrow {
   font-family: var(--catalog-font-label);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--landing-rose-soft);
+  color: var(--landing-accent-on-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent-on-dark);
+  flex-shrink: 0;
 }
 
 /* Cormorant Garamond · 46px · 106% · #FAF0F3 */
@@ -63,11 +81,16 @@
   line-height: 1.5;
   color: #ffffff;
   white-space: nowrap;
-  transition: filter 0.2s ease;
+  transition:
+    background-color var(--motion-fast) ease,
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft);
 }
 
 .button:hover {
-  filter: brightness(1.1);
+  background-color: color-mix(in srgb, var(--hero-rose) 90%, #000);
+  transform: translateY(-2px);
+  box-shadow: var(--tone-shadow-brand-md);
 }
 
 .icon {

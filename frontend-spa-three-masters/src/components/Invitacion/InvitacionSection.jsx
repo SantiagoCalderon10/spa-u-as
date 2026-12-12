@@ -1,4 +1,4 @@
-import { INVITACION } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import styles from './InvitacionSection.module.css';
 
 function IconoMensaje() {
@@ -19,23 +19,28 @@ function IconoMensaje() {
 }
 
 export default function InvitacionSection() {
+  const { contenido } = useConfiguracion();
+  const { invitacion } = contenido;
+
   return (
     <section id="invitacion" className={styles.section} aria-labelledby="invitacion-title">
       <div className={styles.container}>
         <div className={styles.message}>
-          <p className={styles.eyebrow}>{INVITACION.etiqueta}</p>
-          <p id="invitacion-title" className={styles.text}>{INVITACION.mensaje}</p>
+          <p className={styles.eyebrow}>{invitacion.etiqueta}</p>
+          <p id="invitacion-title" className={styles.text}>{invitacion.mensaje}</p>
         </div>
 
-        <a
-          className={styles.button}
-          href={INVITACION.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <IconoMensaje />
-          {INVITACION.boton}
-        </a>
+        {invitacion.url && (
+          <a
+            className={styles.button}
+            href={invitacion.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <IconoMensaje />
+            {invitacion.boton}
+          </a>
+        )}
       </div>
     </section>
   );

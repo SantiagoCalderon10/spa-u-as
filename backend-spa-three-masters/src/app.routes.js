@@ -57,6 +57,12 @@ import { crearChatbotRoutes } from "./modules/chatbot/chatbot.routes.js";
 // Subida de imágenes
 import { crearUploadRoutes } from "./modules/uploads/upload.routes.js";
 
+// Configuración del negocio (identidad, contacto, tema y textos)
+import { NegocioRepositorio } from "./modules/negocio/negocio.repositorio.js";
+import { NegocioServicio } from "./modules/negocio/negocio.servicio.js";
+import { NegocioControlador } from "./modules/negocio/negocio.controlador.js";
+import { crearNegocioRoutes } from "./modules/negocio/negocio.routes.js";
+
 const appRouter = Router();
 
 // Repositorios compartidos
@@ -94,7 +100,11 @@ const profServ = new ProfesionalServicio(profRepo, {
 });
 const profCtrl = new ProfesionalControlador(profServ);
 
-const chatServ = new ChatbotServicio(servServ, profServ, citaServ);
+const negRepo = new NegocioRepositorio();
+const negServ = new NegocioServicio(negRepo);
+const negCtrl = new NegocioControlador(negServ);
+
+const chatServ = new ChatbotServicio(servServ, profServ, citaServ, negServ);
 const chatCtrl = new ChatbotControlador(chatServ);
 
 // Autenticación y guardias por rol
@@ -114,6 +124,7 @@ appRouter.use("/citas", crearCitaRoutes(citaCtrl, guardia));
 appRouter.use("/categorias", crearCategoriaRoutes(catCtrl, guardia));
 appRouter.use("/usuarios", crearUsuarioRoutes(usuCtrl, guardia));
 appRouter.use("/profesionales", crearProfesionalRoutes(profCtrl, guardia));
+appRouter.use("/negocio", crearNegocioRoutes(negCtrl, guardia));
 appRouter.use("/chatbot", crearChatbotRoutes(chatCtrl));
 appRouter.use("/uploads", crearUploadRoutes(guardia));
 

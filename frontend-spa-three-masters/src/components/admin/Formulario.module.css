@@ -31,8 +31,8 @@
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  background-color: #fbfaf9;
-  border: 1px solid #e2dbd7;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
   border-radius: var(--admin-radius-control);
   color: var(--admin-text);
   font-family: var(--admin-font-sans);
@@ -42,18 +42,18 @@
 }
 
 .control::placeholder {
-  color: #a79da0;
+  color: var(--admin-field-placeholder);
 }
 
 .control:hover:not(:disabled) {
-  border-color: #d3c9c6;
+  border-color: var(--admin-field-border-hover);
 }
 
 .control:focus {
   outline: none;
   background-color: var(--admin-surface);
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(122, 58, 85, 0.12);
+  box-shadow: var(--admin-focus-ring);
 }
 
 .control:disabled {
@@ -63,11 +63,11 @@
 
 .control[aria-invalid='true'] {
   border-color: var(--admin-danger);
-  background-color: #fdf8f9;
+  background-color: var(--admin-danger-soft);
 }
 
 .control[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px rgba(147, 44, 64, 0.14);
+  box-shadow: 0 0 0 3px var(--tone-ring-danger);
 }
 
 textarea.control {
@@ -138,7 +138,7 @@ select.control {
 .preset {
   padding: 4px 9px;
   background-color: var(--admin-surface);
-  border: 1px solid #e2dbd7;
+  border: 1px solid var(--admin-field-border);
   border-radius: 999px;
   color: var(--admin-text-muted);
   font-family: var(--admin-font-sans);
@@ -150,7 +150,7 @@ select.control {
 }
 
 .preset:hover {
-  background-color: #fdf7fa;
+  background-color: var(--admin-accent-soft);
   border-color: var(--admin-accent-border);
   color: var(--admin-primary);
 }
@@ -174,15 +174,15 @@ select.control {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background-color: #fbfaf9;
-  border: 1px dashed #ddd3d0;
+  background-color: var(--admin-field-bg);
+  border: 1px dashed var(--admin-field-border-hover);
   border-radius: var(--admin-radius-item);
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .zonaImagen:focus-within {
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(122, 58, 85, 0.1);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring-soft);
 }
 
 .zonaImagenActiva {
@@ -199,7 +199,7 @@ select.control {
   background-color: var(--admin-accent-soft);
   border: 1px solid var(--admin-accent-border);
   border-radius: var(--admin-radius-control);
-  color: #b28d9d;
+  color: var(--admin-text-subtle);
 }
 
 .vistaPreviaImagen img {
@@ -250,7 +250,7 @@ select.control {
   min-height: 32px;
   padding: 6px 13px;
   background-color: var(--admin-surface);
-  border: 1px solid #e2dbd7;
+  border: 1px solid var(--admin-field-border);
   border-radius: 999px;
   color: var(--admin-primary);
   font-family: var(--admin-font-sans);
@@ -262,7 +262,7 @@ select.control {
 }
 
 .botonArchivo:hover {
-  background-color: #fdf7fa;
+  background-color: var(--admin-accent-soft);
   border-color: var(--admin-accent-border);
 }
 
@@ -307,9 +307,9 @@ select.control {
 .errorGeneral {
   padding: 11px 13px;
   background-color: var(--admin-danger-soft);
-  border: 1px solid #ecc7ce;
+  border: 1px solid var(--color-danger-border);
   border-radius: var(--admin-radius-control);
-  color: #661f2c;
+  color: var(--color-danger-strong);
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -325,7 +325,7 @@ select.control {
 /* Cuenta vinculada al perfil */
 .cuenta {
   padding: 13px 14px;
-  background-color: #fbfaf9;
+  background-color: var(--admin-field-bg);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-item);
 }
@@ -356,7 +356,7 @@ select.control {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  background-color: #f4f0ee;
+  background-color: var(--admin-neutral-bg);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-control);
 }
@@ -424,15 +424,15 @@ select.control {
   align-items: flex-start;
   gap: 8px;
   padding: 9px 10px;
-  background-color: #fbfaf9;
-  border: 1px solid #e2dbd7;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
   border-radius: var(--admin-radius-control);
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .especialidad:hover {
-  border-color: #d3c9c6;
+  border-color: var(--admin-field-border-hover);
 }
 
 .especialidad:has(.especialidadControl:checked) {
@@ -463,12 +463,12 @@ select.control {
 .avisoSinDatos {
   margin-top: 10px;
   padding: 10px 12px;
-  background-color: #fbf7f2;
-  border: 1px solid #ece1d5;
+  background-color: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
   border-radius: var(--admin-radius-control);
   font-size: 12px;
   line-height: 1.5;
-  color: #856b4e;
+  color: var(--color-warning);
 }
 
 .errorGrupo {

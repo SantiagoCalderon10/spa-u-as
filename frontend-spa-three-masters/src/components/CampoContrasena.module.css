@@ -26,19 +26,19 @@
   background: none;
   border: 0;
   border-radius: 6px;
-  color: var(--admin-text-subtle, #8f888b);
+  color: var(--admin-text-subtle);
   cursor: pointer;
   transform: translateY(-50%);
   transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .boton:hover {
-  color: var(--admin-primary, #7a3a55);
-  background-color: rgba(122, 58, 85, 0.08);
+  color: var(--admin-primary);
+  background-color: var(--tone-tint);
 }
 
 .boton:focus-visible {
-  outline: 2px solid var(--admin-primary, #7a3a55);
+  outline: 2px solid var(--admin-primary);
   outline-offset: 1px;
 }
 

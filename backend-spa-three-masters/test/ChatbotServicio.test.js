@@ -116,5 +116,41 @@ describe('Asistente virtual', () => {
       assert.ok(cancelar.acciones.some((accion) => accion.tipo === 'whatsapp'));
       assert.equal(otro.intencion, 'saludo');
     });
+
+    it('saluda con el nombre del negocio configurado', async () => {
+      const negocio = {
+        obtenerNegocio: async () => ({ identidad: { nombre: 'Salón Bella' } }),
+      };
+      const servicio = new ChatbotServicio(
+        crearServicios(),
+        crearProfesionales(),
+        crearCitas([], []),
+        negocio
+      );
+
+      const respuesta = await servicio.responder('Hola');
+
+      assert.equal(respuesta.intencion, 'saludo');
+      assert.match(respuesta.respuesta, /Salón Bella/);
+    });
+
+    it('sigue saludando si la configuración del negocio falla', async () => {
+      const negocio = {
+        obtenerNegocio: async () => {
+          throw new Error('sin conexión');
+        },
+      };
+      const servicio = new ChatbotServicio(
+        crearServicios(),
+        crearProfesionales(),
+        crearCitas([], []),
+        negocio
+      );
+
+      const respuesta = await servicio.responder('Hola');
+
+      assert.equal(respuesta.intencion, 'saludo');
+      assert.match(respuesta.respuesta, /el salón/);
+    });
   });
 });

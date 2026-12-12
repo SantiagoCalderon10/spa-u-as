@@ -80,13 +80,13 @@
 .stepActive {
   border-color: var(--catalog-wine);
   color: var(--catalog-wine);
-  box-shadow: 0 6px 14px rgba(120, 62, 80, 0.12);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--catalog-wine) 12%, transparent);
   transform: translateY(-1px);
 }
 
 .stepDone {
   border-color: var(--catalog-wine);
-  background-color: #f7edf0;
+  background-color: var(--tone-tint);
   color: var(--catalog-wine);
 }
 
@@ -194,8 +194,8 @@
   border-color: var(--catalog-wine);
   box-shadow:
     0 0 0 1px var(--catalog-wine) inset,
-    0 10px 20px rgba(120, 62, 80, 0.12);
-  background-color: #fcf6f7;
+    0 10px 20px color-mix(in srgb, var(--catalog-wine) 12%, transparent);
+  background-color: var(--tone-surface-warm);
 }
 
 .optionName {
@@ -254,7 +254,7 @@
 .professionalCardActive,
 .professionalCardActive:hover {
   border-color: var(--catalog-wine);
-  background-color: #fcf6f7;
+  background-color: var(--tone-surface-warm);
   box-shadow: 0 0 0 1px var(--catalog-wine) inset;
 }
 
@@ -266,7 +266,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background-color: #f3e6ea;
+  background-color: var(--tone-tint);
   color: var(--catalog-wine);
   font-family: var(--catalog-font-label);
   font-size: 13px;
@@ -337,7 +337,7 @@
 
 .calendarNav:hover:not(:disabled) {
   border-color: var(--catalog-wine);
-  background-color: #f7edf0;
+  background-color: var(--tone-tint);
   transform: scale(1.06);
 }
 
@@ -414,13 +414,13 @@
 }
 
 .calendarDay:disabled {
-  color: #cbbcc0;
+  color: var(--tone-text-subtle);
   cursor: not-allowed;
 }
 
 .calendarDay.calendarDayOff {
-  background-color: #f7f3f1;
-  color: #c2b2b7;
+  background-color: var(--tone-surface-soft);
+  color: var(--tone-text-subtle);
 }
 
 .calendarHint {
@@ -472,25 +472,25 @@
   border-color: var(--catalog-wine);
   background-color: var(--catalog-wine);
   color: #ffffff;
-  box-shadow: 0 8px 16px rgba(120, 62, 80, 0.2);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--catalog-wine) 20%, transparent);
 }
 
 /* ----------------------------- Avisos ----------------------------- */
 
 .notice {
   padding: 0.9rem 1.1rem;
-  border: 1px solid #ecd9b7;
+  border: 1px solid var(--color-warning-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-warning-soft);
   font-family: var(--catalog-font-body);
   font-size: 14px;
   line-height: 1.5;
-  color: #6f4a10;
+  color: var(--color-warning);
   animation: avisoEntra var(--motion-base) var(--ease-out-soft) both;
 }
 
 .noticeError {
-  border-color: #e7c3ca;
+  border-color: var(--color-danger-border);
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
 }
@@ -532,7 +532,7 @@
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
   animation: panelEntra var(--motion-base) var(--ease-out-soft) both;
 }
 
@@ -564,7 +564,7 @@
 .textarea:focus {
   border-color: var(--catalog-wine);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(120, 62, 80, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--catalog-wine) 12%, transparent);
 }
 
 .textarea {
@@ -594,7 +594,7 @@
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 .summaryRow {
@@ -682,24 +682,24 @@
 .primary {
   border: 1px solid var(--catalog-wine);
   background-color: var(--catalog-wine);
-  box-shadow: 0 4px 12px rgba(120, 62, 80, 0.16);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--catalog-wine) 16%, transparent);
   color: #ffffff;
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background-color: color-mix(in srgb, var(--catalog-wine) 90%, #000);
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(120, 62, 80, 0.24);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--catalog-wine) 24%, transparent);
 }
 
 .primary:active:not(:disabled) {
   transform: translateY(0) scale(0.99);
-  box-shadow: 0 3px 8px rgba(120, 62, 80, 0.2);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--catalog-wine) 20%, transparent);
 }
 
 .primary:disabled {
-  border-color: #cbb9bf;
-  background-color: #cbb9bf;
+  border-color: var(--tone-border-strong);
+  background-color: var(--tone-border-strong);
   box-shadow: none;
   cursor: not-allowed;
   transform: none;
@@ -729,7 +729,7 @@
 }
 
 .danger:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background-color: color-mix(in srgb, var(--color-danger) 90%, #000);
   transform: translateY(-2px);
 }
 
@@ -768,7 +768,7 @@
 }
 
 .badgeConfirmada {
-  background-color: #e9f2ec;
+  background-color: var(--color-positive-soft);
   color: var(--color-positive);
 }
 
@@ -778,17 +778,17 @@
 }
 
 .badgeCompletada {
-  background-color: #eef0f7;
-  color: #414a76;
+  background-color: var(--color-info-soft);
+  color: var(--color-info);
 }
 
 .badgeNoAsistio {
   background-color: var(--color-warning-soft);
-  color: #7a4d0d;
+  color: var(--color-warning);
 }
 
 .badgeNeutro {
-  background-color: #f1edeb;
+  background-color: var(--tone-surface-soft);
   color: var(--catalog-muted);
 }
 
@@ -808,7 +808,7 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background-color: #e9f2ec;
+  background-color: var(--color-positive-soft);
   color: var(--color-positive);
 }
 
@@ -821,7 +821,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
   text-align: left;
 }
 

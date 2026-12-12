@@ -10,6 +10,20 @@
  * real antes de la exposición.
  */
 
+/**
+ * Marca de la instancia actual.
+ *
+ * Es SOLO el valor de respaldo mientras la configuración del negocio llega de
+ * la API (o cuando esa instancia todavía no se ha sembrado). Cuando un
+ * componente necesite el nombre, debe leerlo de `useConfiguracion()`, nunca de
+ * aquí. Al terminar la migración este objeto se puede eliminar.
+ */
+export const MARCA = {
+  nombre: 'Three Masters',
+  descriptor: 'Spa de uñas',
+  eslogan: 'Arte, cuidado y salud en uñas',
+};
+
 export const SALON = {
   antetitulo: 'Nuestra filosofía',
   titulo: 'Un salón pensado para cuidar tus manos',

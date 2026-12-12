@@ -26,7 +26,7 @@
   min-height: 85px;
 }
 
-/* Jost 500 · 11px · #783E50 */
+/* Antetítulo con acento de contraste */
 .eyebrow {
   font-family: var(--catalog-font-body);
   font-weight: 500;
@@ -34,7 +34,18 @@
   line-height: 1.5;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent);
+  flex-shrink: 0;
 }
 
 /* Playfair Display SC · 50px · 106% · #332A2B */
@@ -70,11 +81,20 @@
   gap: 18px;
   height: 100%;
   min-width: 0;
-  transition: transform var(--motion-base) var(--ease-out-soft);
+  padding: 12px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 10px;
+  background-color: var(--catalog-surface);
+  transition:
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft),
+    border-color var(--motion-fast) ease;
 }
 
 .card:hover {
   transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--catalog-wine) 22%, var(--catalog-border));
+  box-shadow: var(--shadow-elevated);
 }
 
 /*
@@ -158,22 +178,21 @@
   aspect-ratio: 408 / 300;
   object-fit: cover;
   border-radius: 6px;
-  background-color: #ece2dd;
+  background-color: var(--tone-tint-strong);
   transition:
     box-shadow var(--motion-base) var(--ease-out-soft),
     filter var(--motion-base) ease;
 }
 
 .card:hover .photo {
-  box-shadow: var(--shadow-elevated);
-  filter: saturate(1.04);
+  filter: saturate(1.06);
 }
 
 .photoVacia {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-image: linear-gradient(135deg, #e6d3d9 0%, #c9a6b2 100%);
+  background-image: var(--foto-vacia);
   font-family: var(--catalog-font-display);
   font-size: 2.5rem;
   color: #ffffff;
@@ -201,7 +220,7 @@
   color: var(--catalog-wine);
 }
 
-/* Inter 500 · 11px · #783E50 */
+/* Especialidad en acento cálido para diferenciarla del nombre */
 .specialties {
   font-family: var(--catalog-font-label);
   font-weight: 500;
@@ -209,7 +228,7 @@
   line-height: 1.5;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
 }
 
 /* Inter 400 · 13px · #817576 */
@@ -226,7 +245,7 @@
   display: block;
   height: 14px;
   border-radius: 4px;
-  background-color: #ece2dd;
+  background-color: var(--tone-tint-strong);
 }
 
 .skeleton {

@@ -1,6 +1,8 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import InstalarApp from '../components/InstalarApp/InstalarApp';
 import PageTransition from '../components/PageTransition/PageTransition';
 import { useAuth } from '../context/AuthContext';
+import { useConfiguracion } from '../context/ConfiguracionContext';
 import { inicialesDe } from '../utils/agenda';
 import styles from './AdminLayout.module.css';
 
@@ -190,6 +192,27 @@ function IconoSalir() {
   );
 }
 
+function IconoNegocio() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 9.5 5 4.5h14l1.5 5" />
+      <path d="M3.5 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0" />
+      <path d="M5 12v7.5h14V12" />
+      <path d="M10 19.5v-4h4v4" />
+    </svg>
+  );
+}
+
 const enlaces = [
   {
     ruta: '/admin/resumen',
@@ -220,7 +243,12 @@ const enlaces = [
     ruta: '/admin/citas',
     etiqueta: 'Citas',
     Icono: IconoCalendario,
-  }
+  },
+  {
+    ruta: '/admin/negocio',
+    etiqueta: 'Negocio',
+    Icono: IconoNegocio,
+  },
 ];
 
 const ETIQUETAS_ROL = {
@@ -233,9 +261,11 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const { usuario, cerrarSesion } = useAuth();
+  const { contenido } = useConfiguracion();
   const actual = enlaces.find(({ ruta }) => pathname.startsWith(ruta));
 
-  const nombre = usuario?.nombrecompleto || usuario?.nombreusuario || 'Three Masters';
+  const nombreMarca = contenido.marca.nombre;
+  const nombre = usuario?.nombrecompleto || usuario?.nombreusuario || nombreMarca;
   const rol = ETIQUETAS_ROL[usuario?.rol] ?? 'Administración';
 
   const salir = () => {
@@ -247,7 +277,7 @@ export default function AdminLayout() {
     <div className={styles.marco}>
       <aside className={styles.barra}>
         <div className={styles.marcaBloque}>
-          
+          <p className={styles.marca}>{nombreMarca}</p>
           <p className={styles.marcaNota}>Espacio de gestión</p>
         </div>
 
@@ -282,7 +312,8 @@ export default function AdminLayout() {
               <IconoFlecha />
             </Link>
           </div>
-          <p className={styles.pieNota}>Three Masters · Versión 1.0</p>
+          <InstalarApp variante="claro" />
+          <p className={styles.pieNota}>{nombreMarca} · Versión 1.0</p>
         </div>
       </aside>
 

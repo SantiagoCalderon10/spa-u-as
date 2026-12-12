@@ -9,6 +9,7 @@ import {
   IconoVincular,
 } from '../../components/admin/IconosKpi';
 import ProfesionalFormulario from '../../components/admin/ProfesionalFormulario';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useHorarios } from '../../hooks/useHorarios';
 import { useProfesionales } from '../../hooks/useProfesionales';
@@ -63,6 +64,7 @@ function EsqueletoLista() {
 }
 
 export default function ProfesionalesAdminPage() {
+  const { contenido } = useConfiguracion();
   const {
     profesionales,
     cargando,
@@ -220,7 +222,7 @@ export default function ProfesionalesAdminPage() {
     <div className={page.pagina}>
       <header className={page.cabecera}>
         <div className={page.tituloBloque}>
-          <h1 className={page.titulo}>Las manos de Three Masters</h1>
+          <h1 className={page.titulo}>Las manos de {contenido.marca.nombre}</h1>
           <p className={page.intro}>
             Gestioma tu equipo y sus especialidades.
           </p>

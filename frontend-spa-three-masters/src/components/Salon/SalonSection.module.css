@@ -26,11 +26,13 @@
   flex: 0 0 455px;
   max-width: 455px;
   aspect-ratio: 455 / 367;
+  border: 1px solid var(--catalog-border);
   border-radius: 6px;
-  background-image: var(--foto), linear-gradient(135deg, #e6d3d9 0%, #c9a6b2 100%);
+  background-image: var(--foto), var(--foto-vacia);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  box-shadow: 0 22px 45px -28px color-mix(in srgb, var(--catalog-wine) 55%, transparent);
   transition:
     box-shadow var(--motion-slow) var(--ease-out-soft),
     transform var(--motion-slow) var(--ease-out-soft);
@@ -49,7 +51,7 @@
   gap: 22px;
 }
 
-/* Inter 500 · 11px · #010101 en el diseño */
+/* Antetítulo con acento de contraste */
 .eyebrow {
   font-family: var(--catalog-font-label);
   font-weight: 500;
@@ -57,7 +59,18 @@
   line-height: 1.5;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #010101;
+  color: var(--landing-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent);
+  flex-shrink: 0;
 }
 
 /* Playfair Display SC · 48px · 106% · #332A2B */

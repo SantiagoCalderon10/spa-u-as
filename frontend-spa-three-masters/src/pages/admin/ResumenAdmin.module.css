@@ -42,10 +42,10 @@
 .filtroBotones {
   display: inline-flex;
   align-items: center;
-  background-color: #f7f3f1;
+  background-color: var(--tone-surface-warm);
   padding: 3px;
   border-radius: var(--admin-radius-control);
-  border: 1px solid #e7dfda;
+  border: 1px solid var(--admin-border);
   gap: 3px;
 }
 
@@ -79,10 +79,10 @@
 }
 
 .filtroBotonActivo {
-  background-color: #ffffff;
+  background-color: var(--admin-surface);
   color: var(--admin-primary);
   font-weight: 600;
-  border-color: rgba(122, 58, 85, 0.15);
+  border-color: var(--admin-accent-border);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
@@ -305,7 +305,7 @@
 }
 
 .puntoConfirmada {
-  background-color: #6f8f73;
+  background-color: var(--color-positive);
 }
 
 .puntoCompletada {
@@ -317,7 +317,7 @@
 }
 
 .puntoNoAsistio {
-  background-color: #b58a3a;
+  background-color: var(--color-warning);
 }
 
 .barra {
@@ -337,7 +337,7 @@
 }
 
 .barraConfirmada {
-  background-color: #6f8f73;
+  background-color: var(--color-positive);
 }
 
 .barraCompletada {
@@ -349,7 +349,7 @@
 }
 
 .barraNoAsistio {
-  background-color: #b58a3a;
+  background-color: var(--color-warning);
 }
 
 /* Ranking de servicios */
@@ -411,7 +411,7 @@
 .rankingBarra > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--admin-primary), #b4798f);
+  background: linear-gradient(90deg, var(--admin-primary), var(--admin-accent-border));
   border-radius: inherit;
 }
 
@@ -437,7 +437,7 @@
   gap: 11px;
   min-width: 0;
   padding: 14px;
-  background-color: #fcfbfa;
+  background-color: var(--admin-field-bg);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-item);
   transition: border-color 0.18s ease, background-color 0.18s ease;

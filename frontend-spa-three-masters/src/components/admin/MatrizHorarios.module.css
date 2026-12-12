@@ -148,7 +148,7 @@
 .chip:hover,
 .chip:focus-visible {
   outline: none;
-  background-color: #efe1e5;
+  background-color: var(--tone-tint-strong);
   border-color: var(--color-brand-primary);
 }
 

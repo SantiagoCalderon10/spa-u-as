@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { mensajeDeError } from '../../utils/catalogo';
 import {
   enlaceWhatsApp,
@@ -21,6 +22,8 @@ function nombreProfesional(resumen) {
 
 export default function EliminarProfesionalFormulario({ resumen, onConfirmar, onCerrar }) {
   const idMotivo = useId();
+  const { contenido } = useConfiguracion();
+  const nombreNegocio = contenido.marca.nombre;
   const citas = resumen?.citasFuturas ?? [];
   const horarios = resumen?.horarios ?? 0;
 
@@ -49,11 +52,12 @@ export default function EliminarProfesionalFormulario({ resumen, onConfirmar, on
                 fecha: cita.fecha,
                 hora: cita.horaInicio,
                 motivo: motivoAplicado,
+                negocio: nombreNegocio,
               })
             )
           : '',
       })),
-    [citasCanceladas, motivoAplicado, resumen]
+    [citasCanceladas, motivoAplicado, resumen, nombreNegocio]
   );
 
   const confirmar = async (evento) => {

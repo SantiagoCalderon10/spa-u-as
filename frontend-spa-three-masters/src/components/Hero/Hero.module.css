@@ -31,14 +31,21 @@
   z-index: 0;
   --hero-photo: url('../../assets/hero/hero.jpg');
   background-image:
+    /* Foco cálido (acento) abajo a la izquierda: rompe el monocromo */
+    radial-gradient(60% 50% at 10% 90%, color-mix(in srgb, var(--hero-glow-warm) 42%, transparent) 0%, transparent 72%),
+    /* Velo lateral: garantiza legibilidad del texto */
     linear-gradient(90deg,
-      rgba(42, 21, 32, 1) 0%,
-      rgba(42, 21, 32, 0.631) 22.105%,
-      rgba(42, 21, 32, 0.533) 29.808%,
-      rgba(42, 21, 32, 0) 100%),
+      var(--hero-veil-strong) 0%,
+      var(--hero-veil-mid) 22.105%,
+      var(--hero-veil-soft) 29.808%,
+      var(--hero-veil-clear) 100%),
     var(--hero-photo, none),
-    radial-gradient(120% 140% at 82% 18%, #6d3c50 0%, rgba(109, 60, 80, 0) 58%),
-    linear-gradient(118deg, #2a1520 0%, #3d1e2b 48%, #5c3042 100%);
+    /* Destello principal de marca */
+    radial-gradient(120% 140% at 82% 18%, var(--hero-glow) 0%, transparent 58%),
+    linear-gradient(118deg,
+      var(--hero-gradient-start) 0%,
+      var(--hero-gradient-mid) 48%,
+      var(--hero-gradient-end) 100%);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -111,7 +118,7 @@
 }
 
 .primaryAction:hover {
-  filter: brightness(1.08);
+  background-color: color-mix(in srgb, var(--hero-rose) 90%, #000);
   transform: translateY(-2px);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
 }
@@ -129,7 +136,7 @@
 }
 
 .secondaryAction:hover {
-  background-color: rgba(212, 160, 176, 0.12);
+  background-color: color-mix(in srgb, var(--hero-rose-soft) 14%, transparent);
   transform: translateY(-2px);
 }
 
@@ -149,6 +156,11 @@
   animation: heroIn 0.8s var(--ease-out-soft) 380ms both;
 }
 
+.noteIcon {
+  flex-shrink: 0;
+  color: var(--landing-accent-on-dark);
+}
+
 .heroFooter {
   position: absolute;
   left: 5rem;
@@ -159,9 +171,12 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--hero-rose-soft) 22%, transparent);
   font-family: var(--catalog-font-label);
   font-size: 10px;
   line-height: 1.5;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   animation: heroIn 0.9s var(--ease-out-soft) 520ms both;
 }

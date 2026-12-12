@@ -1,9 +1,9 @@
 .aviso {
   margin-top: 16px;
   padding: 12px 14px;
-  background-color: #fdf4e8;
-  border: 1px solid #edd7b4;
-  border-radius: var(--admin-radius-item, 10px);
+  background-color: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--admin-radius-item);
   color: var(--admin-text);
   font-size: 12.5px;
   line-height: 1.55;
@@ -13,7 +13,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: #8a5a15;
+  color: var(--color-warning);
 }
 
 .cabecera svg {
@@ -39,8 +39,8 @@
   flex-direction: column;
   gap: 1px;
   padding: 7px 10px;
-  background-color: var(--admin-surface, #ffffff);
-  border: 1px solid #f0e4d2;
+  background-color: var(--admin-surface);
+  border: 1px solid var(--color-warning-border);
   border-radius: 8px;
 }
 
@@ -49,36 +49,36 @@
 }
 
 .detalle {
-  color: var(--admin-text-muted, #6e666a);
+  color: var(--admin-text-muted);
   font-size: 12px;
 }
 
 .instruccion {
   margin: 10px 0 0;
-  color: var(--admin-text-muted, #6e666a);
+  color: var(--admin-text-muted);
 }
 
 .enlace {
-  color: var(--admin-primary, #7a3a55);
+  color: var(--admin-primary);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .enlace:hover {
-  color: var(--admin-primary-dark, #5e2742);
+  color: var(--admin-primary-dark);
 }
 
 .consultando,
 .sinCitas {
   margin: 14px 0 0;
-  color: var(--admin-text-subtle, #8f888b);
+  color: var(--admin-text-subtle);
   font-size: 12px;
   font-style: italic;
 }
 
 .error {
   margin: 14px 0 0;
-  color: var(--admin-danger, #932c40);
+  color: var(--admin-danger);
   font-size: 12px;
 }

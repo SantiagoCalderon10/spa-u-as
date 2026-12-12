@@ -31,7 +31,7 @@
   gap: 16px;
 }
 
-/* Inter 500 · 11px · #783E50 */
+/* Antetítulo con acento de contraste */
 .eyebrow {
   font-family: var(--catalog-font-label);
   font-weight: 500;
@@ -39,7 +39,18 @@
   line-height: 1.18;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent);
+  flex-shrink: 0;
 }
 
 /* Cormorant Garamond · 50px · 106% · #332A2B */
@@ -72,7 +83,7 @@
   gap: 16px;
 }
 
-/* Símbolo circular 44px · fondo #F4EEE6 */
+/* Símbolo circular 44px con tinte del acento */
 .channelSymbol {
   display: flex;
   align-items: center;
@@ -80,14 +91,15 @@
   width: 44px;
   height: 44px;
   border-radius: 100px;
-  background-color: #f4eee6;
+  background-color: var(--landing-accent-soft);
+  border: 1px solid var(--landing-accent-border);
   flex-shrink: 0;
 }
 
 .channelIcon {
   width: 18px;
   height: 18px;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
 }
 
 /* Inter 500 · 14px · #332A2B */
@@ -119,7 +131,7 @@
   padding: clamp(1.5rem, 3vw, 2.5rem);
   border: 1px solid var(--catalog-border);
   border-radius: 12px;
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 .cardHead {
@@ -159,12 +171,13 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background-color: #f3e6ea;
+  background-color: var(--landing-accent-soft);
+  border: 1px solid var(--landing-accent-border);
   font-family: var(--catalog-font-label);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
 }
 
 .stepBody {
@@ -204,11 +217,16 @@
   font-size: 13px;
   line-height: 1.5;
   color: #ffffff;
-  transition: filter 0.2s ease;
+  transition:
+    background-color var(--motion-fast) ease,
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft);
 }
 
 .button:hover {
-  filter: brightness(1.1);
+  background-color: color-mix(in srgb, var(--hero-rose) 90%, #000);
+  transform: translateY(-2px);
+  box-shadow: var(--tone-shadow-brand-md);
 }
 
 .cardNote {

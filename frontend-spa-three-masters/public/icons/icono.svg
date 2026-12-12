@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Three Masters, spa de uñas">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#28111f" />
+      <stop offset="0.55" stop-color="#3d1e2b" />
+      <stop offset="1" stop-color="#783e50" />
+    </linearGradient>
+    <radialGradient id="brillo" cx="0.5" cy="0.28" r="0.62">
+      <stop offset="0" stop-color="#d4a0b0" stop-opacity="0.34" />
+      <stop offset="1" stop-color="#d4a0b0" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="oro" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#f6ead2" />
+      <stop offset="0.5" stop-color="#e0bd85" />
+      <stop offset="1" stop-color="#c39a5b" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#fondo)" />
+  <rect width="512" height="512" rx="116" fill="url(#brillo)" />
+  <rect x="14" y="14" width="484" height="484" rx="104" fill="none" stroke="#d4a0b0" stroke-opacity="0.22" stroke-width="2" />
+
+  <!-- Uña almendrada -->
+  <path
+    d="M256 118c46 0 84 40 88 92 4 52-22 114-88 186-66-72-92-134-88-186 4-52 42-92 88-92Z"
+    fill="url(#oro)" />
+  <path
+    d="M256 160c30 0 52 26 54 58"
+    fill="none"
+    stroke="#fffaf0"
+    stroke-opacity="0.55"
+    stroke-linecap="round"
+    stroke-width="8" />
+
+  <!-- Destello -->
+  <path
+    d="M366 112l9 26 26 9-26 9-9 26-9-26-26-9 26-9 9-26Z"
+    fill="#f6ead2" />
+  <circle cx="150" cy="382" r="7" fill="#d4a0b0" fill-opacity="0.7" />
+</svg>

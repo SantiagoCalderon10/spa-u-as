@@ -4,7 +4,7 @@
  */
 .section {
   padding: clamp(2.5rem, 5.5vw, 80px) clamp(1.25rem, 5.5vw, 80px);
-  background-color: var(--landing-surface);
+  background-color: var(--landing-surface-alt);
 }
 
 .container {
@@ -25,11 +25,13 @@
   flex: 0 0 490px;
   max-width: 490px;
   aspect-ratio: 490 / 432;
+  border: 1px solid var(--catalog-border);
   border-radius: 6px;
-  background-image: var(--foto), linear-gradient(135deg, #e6d3d9 0%, #c9a6b2 100%);
+  background-image: var(--foto), var(--foto-vacia);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  box-shadow: 0 22px 45px -28px color-mix(in srgb, var(--catalog-wine) 55%, transparent);
   transition:
     box-shadow var(--motion-slow) var(--ease-out-soft),
     transform var(--motion-slow) var(--ease-out-soft);
@@ -66,7 +68,7 @@
   gap: 16px;
 }
 
-/* Jost 500 · 11px · #783E50 */
+/* Antetítulo con acento de contraste */
 .eyebrow {
   font-family: var(--catalog-font-body);
   font-weight: 500;
@@ -74,7 +76,18 @@
   line-height: 1.5;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent);
+  flex-shrink: 0;
 }
 
 /* Playfair Display SC · 50px · 106% · #332A2B */
@@ -94,18 +107,12 @@
 }
 
 /* Beneficio: icono 22px + detalle, con 18px de separación */
-.benefit {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-/* Icono de 22px con trazo 1.6px #783E50 */
+/* Icono en círculo suave con el acento de contraste */
 .icon {
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
 }
 
 .benefitTitle {

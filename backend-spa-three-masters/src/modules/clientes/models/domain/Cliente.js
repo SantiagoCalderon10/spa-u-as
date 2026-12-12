@@ -1,4 +1,5 @@
 import { ConflictError, ValidationError } from '../../../../shared/errors/AppError.js';
+import { normalizarTelefono as normalizarTelefonoComun } from '../../../../shared/utils/telefono.js';
 
 export class Cliente {
   static normalizarNombre(nombre) {
@@ -22,19 +23,9 @@ export class Cliente {
   }
 
   static normalizarTelefono(telefono) {
-    let telefonoNormalizado = String(telefono ?? '').replace(/\D/g, '');
-
-    // Si llega con el indicativo de Colombia (+57 …), se descarta el prefijo
-    // antes de validar: el número local debe quedar en 10 dígitos.
-    if (telefonoNormalizado.length > 10 && telefonoNormalizado.startsWith('57')) {
-      telefonoNormalizado = telefonoNormalizado.slice(2);
-    }
-
-    if (telefonoNormalizado.length !== 10) {
-      throw new ValidationError('El teléfono debe tener exactamente 10 dígitos');
-    }
-
-    return telefonoNormalizado;
+    // La regla vive en shared/utils/telefono.js para reutilizarla en el
+    // negocio (contacto público) sin duplicar lógica.
+    return normalizarTelefonoComun(telefono);
   }
 
   get estaRegistrado() {

@@ -42,29 +42,29 @@
 
 .primario {
   background-color: var(--admin-primary);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(94, 39, 66, 0.18);
+  color: var(--color-text-inverse);
+  box-shadow: var(--admin-shadow-button);
 }
 
 .primario:hover:not(:disabled) {
   background-color: var(--admin-primary-dark);
   transform: translateY(-1px);
-  box-shadow: 0 5px 14px rgba(94, 39, 66, 0.24);
+  box-shadow: var(--admin-shadow-button-hover);
 }
 
 .primario:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
-  box-shadow: 0 2px 6px rgba(94, 39, 66, 0.2);
+  box-shadow: var(--admin-shadow-button);
 }
 
 .secundario {
   background-color: var(--admin-surface);
-  border-color: #e2dbd7;
+  border-color: var(--admin-field-border);
   color: var(--admin-text);
 }
 
 .secundario:hover:not(:disabled) {
-  background-color: #fbf8f7;
+  background-color: var(--admin-field-bg);
   border-color: var(--admin-accent-border);
   color: var(--admin-primary);
 }
@@ -81,17 +81,17 @@
 }
 
 .fantasma:hover:not(:disabled) {
-  background-color: #f7f2f0;
+  background-color: var(--admin-bg);
   color: var(--admin-primary);
 }
 
 .peligro {
   background-color: var(--admin-danger);
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .peligro:hover:not(:disabled) {
-  background-color: #7a2334;
+  background-color: color-mix(in srgb, var(--admin-danger) 84%, black);
   transform: translateY(-1px);
 }
 

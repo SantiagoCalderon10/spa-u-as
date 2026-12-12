@@ -20,7 +20,7 @@ app.use(express.json({ limit: "20kb" }));
 // Ruta base de healthcheck
 app.get("/", (req, res) => {
   res.json({
-    mensaje: "Bienvenido a la API de Three Masters Spa",
+    mensaje: "Bienvenido a la API del salón",
     estado: "operativo",
   });
 });

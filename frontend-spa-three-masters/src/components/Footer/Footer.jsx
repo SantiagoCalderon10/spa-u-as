@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { CONTACTO } from '../../content/landing';
+import InstalarApp from '../InstalarApp/InstalarApp';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import styles from './Footer.module.css';
 
 const ENLACES = [
@@ -10,7 +11,11 @@ const ENLACES = [
 ];
 
 export default function Footer() {
-  const { redes } = CONTACTO;
+  const { contenido } = useConfiguracion();
+  const { marca } = contenido;
+  // Una red sin URL no se pinta: evita enlaces vacíos cuando el salón no
+  // tiene Instagram, Facebook o TikTok.
+  const redes = Object.values(contenido.redes).filter((red) => red?.url);
   const { pathname } = useLocation();
   // En las páginas hijas hay que volver a la landing antes de saltar a la sección.
   const enlaceSeccion = (id) => (pathname === '/' ? `#${id}` : `/#${id}`);
@@ -20,8 +25,10 @@ export default function Footer() {
       <div className={styles.inner}>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <p className={styles.brandName}>Three Masters</p>
-            <p className={styles.brandDescriptor}>Spa de uñas</p>
+            <p className={styles.brandName}>{marca.nombre}</p>
+            {marca.descriptor && (
+              <p className={styles.brandDescriptor}>{marca.descriptor}</p>
+            )}
           </div>
 
           <nav className={styles.links} aria-label="Enlaces del pie de página">
@@ -39,7 +46,7 @@ export default function Footer() {
           <div className={styles.contact}>
             
             <div className={styles.social}>
-              {Object.values(redes).map((red) => (
+              {redes.map((red) => (
                 <a
                   key={red.etiqueta}
                   className={styles.socialLink}
@@ -55,8 +62,7 @@ export default function Footer() {
         </div>
 
         <div className={styles.legal}>
-          
-          
+          <InstalarApp variante="oscuro" />
         </div>
       </div>
     </footer>

@@ -1,4 +1,5 @@
-import { CUIDADO } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
+import { estiloFoto } from '../../utils/imagenes';
 import styles from './CuidadoSection.module.css';
 
 function IconoDestellos() {
@@ -32,19 +33,27 @@ function IconoGotas() {
 const ICONOS = [IconoDestellos, IconoManos, IconoGotas];
 
 export default function CuidadoSection() {
+  const { contenido } = useConfiguracion();
+  const { cuidado } = contenido;
+
   return (
     <section id="cuidado" className={styles.section} aria-labelledby="cuidado-title">
       <div className={styles.container}>
-        <div className={styles.photo} role="img" aria-label={CUIDADO.fotoAlt} />
+        <div
+          className={styles.photo}
+          style={estiloFoto(contenido.imagenes.cuidado)}
+          role="img"
+          aria-label={cuidado.fotoAlt}
+        />
 
         <div className={styles.content}>
           <header className={styles.header}>
-            <p className={styles.eyebrow}>{CUIDADO.antetitulo}</p>
-            <h2 id="cuidado-title" className={styles.title}>{CUIDADO.titulo}</h2>
+            <p className={styles.eyebrow}>{cuidado.antetitulo}</p>
+            <h2 id="cuidado-title" className={styles.title}>{cuidado.titulo}</h2>
           </header>
 
           <ul className={styles.benefits}>
-            {CUIDADO.beneficios.map((beneficio, index) => {
+            {cuidado.beneficios.map((beneficio, index) => {
               const Icono = ICONOS[index % ICONOS.length];
               return (
                 <li key={beneficio.titulo} className={styles.benefit}>

@@ -79,7 +79,7 @@
 
 .nav:hover:not(:disabled) {
   border-color: var(--admin-primary);
-  background-color: #f7edf0;
+  background-color: var(--tone-tint);
 }
 
 .nav:disabled {

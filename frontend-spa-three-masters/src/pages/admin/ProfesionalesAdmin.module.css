@@ -33,7 +33,7 @@
 }
 
 .entradaBusqueda::placeholder {
-  color: #75646c;
+  color: var(--admin-text-muted);
 }
 
 .entradaBusqueda:hover {
@@ -43,7 +43,7 @@
 .entradaBusqueda:focus {
   outline: none;
   border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px rgba(163, 62, 89, 0.14);
+  box-shadow: 0 0 0 3px var(--tone-ring-strong);
 }
 
 .selector {
@@ -72,7 +72,7 @@
 .select:focus {
   outline: none;
   border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px rgba(163, 62, 89, 0.14);
+  box-shadow: 0 0 0 3px var(--tone-ring-strong);
 }
 
 .iconoSelector {
@@ -186,7 +186,7 @@
 .chip {
   padding: 0.22rem 0.55rem;
   background-color: var(--color-brand-soft);
-  border: 1px solid #e3cdd3;
+  border: 1px solid var(--admin-accent-border);
   border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: 600;
@@ -367,7 +367,7 @@
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.55rem 0.7rem;
-  background-color: #fbfaf9;
+  background-color: var(--admin-field-bg);
   border: 1px solid var(--admin-border, var(--color-border-subtle));
   border-radius: var(--admin-radius-item, 8px);
 }
@@ -410,7 +410,7 @@
   flex-direction: column;
   gap: 0.6rem;
   padding: 0.9rem;
-  background-color: #fbfaf9;
+  background-color: var(--admin-field-bg);
   border: 1px solid var(--admin-border, var(--color-border-subtle));
   border-radius: var(--admin-radius-item, 8px);
 }
@@ -444,7 +444,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0.65rem;
-  background-color: var(--admin-surface, #fff);
+  background-color: var(--admin-surface);
   border: 1px solid var(--admin-border, var(--color-border-subtle));
   border-radius: 6px;
 }

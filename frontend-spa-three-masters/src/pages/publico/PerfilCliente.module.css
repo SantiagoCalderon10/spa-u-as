@@ -45,7 +45,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background-color: #f7edf0;
+  background-color: var(--tone-tint);
   border: 1px solid var(--catalog-border);
   font-family: var(--catalog-font-display);
   font-size: 1.35rem;
@@ -235,7 +235,7 @@
 .input:focus {
   border-color: var(--catalog-wine);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(120, 62, 80, 0.12);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .input[aria-invalid='true'] {
@@ -264,7 +264,7 @@
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .primary {
@@ -274,12 +274,12 @@
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(1.12);
+  background-color: color-mix(in srgb, var(--catalog-wine) 90%, #000);
 }
 
 .primary:disabled {
-  border-color: #cbb9bf;
-  background-color: #cbb9bf;
+  border-color: var(--tone-border-strong);
+  background-color: var(--tone-border-strong);
   cursor: not-allowed;
 }
 
@@ -312,7 +312,7 @@
   padding: 1.25rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 .proximaFecha {
@@ -393,7 +393,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fdfbfa;
+  background-color: var(--tone-surface-warm);
   animation: filaEntra var(--motion-base) var(--ease-out-soft) both;
   transition:
     border-color var(--motion-fast) ease,
@@ -507,7 +507,7 @@
 }
 
 .completada {
-  background-color: #f7edf0;
+  background-color: var(--tone-tint);
   color: var(--catalog-wine);
 }
 
@@ -540,7 +540,7 @@
   padding: 1.5rem;
   border: 1px dashed var(--catalog-border);
   border-radius: var(--radius-sm);
-  background-color: #fbf8f6;
+  background-color: var(--tone-surface-warm);
 }
 
 /* ------------------------------- Error de carga ------------------------------- */

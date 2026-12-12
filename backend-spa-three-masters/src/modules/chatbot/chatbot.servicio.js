@@ -25,24 +25,42 @@ function nombreProfesional(profesional) {
 
 /** Asistente simple: intenciones fijas y datos reales de los catálogos. */
 export class ChatbotServicio {
-  constructor(servicioServicio, profesionalServicio, citaServicio) {
+  constructor(
+    servicioServicio,
+    profesionalServicio,
+    citaServicio,
+    negocioServicio = null
+  ) {
     if (!servicioServicio || !profesionalServicio || !citaServicio) {
       throw new ValidationError('El asistente necesita los servicios de catálogo y citas');
     }
     this.servicioServicio = servicioServicio;
     this.profesionalServicio = profesionalServicio;
     this.citaServicio = citaServicio;
+    // Opcional: si está, el saludo usa el nombre real del negocio.
+    this.negocioServicio = negocioServicio;
+  }
+
+  async #nombreNegocio() {
+    try {
+      const negocio = await this.negocioServicio?.obtenerNegocio();
+      return negocio?.identidad?.nombre || '';
+    } catch {
+      return '';
+    }
   }
 
   async responder(texto) {
     const mensaje = new MensajeChat(texto);
 
     switch (mensaje.intencion) {
-      case 'saludo':
+      case 'saludo': {
+        const nombre = await this.#nombreNegocio();
         return respuesta(
           'saludo',
-          '¡Hola! Soy el asistente de Three Masters. Puedo mostrarte servicios, profesionales, horarios y cómo reservar o cancelar tu cita.'
+          `¡Hola! Soy el asistente ${nombre ? `de ${nombre}` : 'del salón'}. Puedo mostrarte servicios, profesionales, horarios y cómo reservar o cancelar tu cita.`
         );
+      }
       case 'servicios':
         return await this.#respuestaServicios();
       case 'profesionales':
@@ -125,7 +143,7 @@ export class ChatbotServicio {
     if (!mensaje.fecha) {
       return respuesta(
         'disponibilidad',
-        'Para ver horarios libres elige servicio, profesional y fecha en el formulario de reserva. También puedes escribirme: «¿Hay cupo para manicura con Maryury el 2026-11-30?».',
+        'Para ver horarios libres elige servicio, profesional y fecha en el formulario de reserva. También puedes escribirme: «¿Hay cupo para manicura el 2026-11-30?» y te ayudo con la profesional.',
         [accionReservar()]
       );
     }
@@ -144,7 +162,7 @@ export class ChatbotServicio {
       if (!servicio || !profesional) {
         return respuesta(
           'disponibilidad',
-          'Necesito el servicio y la profesional para consultar. Por ejemplo: «¿Hay cupo para manicura con Maryury el 2026-11-30?».',
+          'Necesito el servicio y la profesional para consultar. Puedes escribirme: «¿Hay cupo para manicura el 2026-11-30?» e incluir el nombre de la profesional.',
           [accionReservar()]
         );
       }

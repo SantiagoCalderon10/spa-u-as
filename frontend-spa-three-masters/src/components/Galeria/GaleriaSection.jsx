@@ -1,4 +1,5 @@
-import { GALERIA } from '../../content/landing';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
+import { estiloFoto } from '../../utils/imagenes';
 import styles from './GaleriaSection.module.css';
 
 function IconoInstagram() {
@@ -21,31 +22,38 @@ function IconoInstagram() {
 }
 
 export default function GaleriaSection() {
+  const { contenido } = useConfiguracion();
+  const { galeria } = contenido;
+  const instagram = galeria.instagram;
+
   return (
     <section id="galeria" className={styles.section} aria-labelledby="galeria-title">
       <div className={styles.container}>
         <header className={styles.intro}>
           <div className={styles.heading}>
-            <p className={styles.eyebrow}>{GALERIA.antetitulo}</p>
-            <h2 id="galeria-title" className={styles.title}>{GALERIA.titulo}</h2>
+            <p className={styles.eyebrow}>{galeria.antetitulo}</p>
+            <h2 id="galeria-title" className={styles.title}>{galeria.titulo}</h2>
           </div>
 
-          <a
-            className={styles.social}
-            href={GALERIA.instagram.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <IconoInstagram />
-            {GALERIA.instagram.etiqueta}
-          </a>
+          {instagram?.url && (
+            <a
+              className={styles.social}
+              href={instagram.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <IconoInstagram />
+              {instagram.etiqueta}
+            </a>
+          )}
         </header>
 
         <ul className={styles.collection}>
-          {GALERIA.trabajos.map((trabajo, index) => (
+          {galeria.trabajos.map((trabajo, index) => (
             <li key={trabajo.titulo} className={styles.item} data-posicion={index + 1}>
               <div
                 className={styles.photo}
+                style={estiloFoto(contenido.imagenes.galeria[index])}
                 role="img"
                 aria-label={trabajo.fotoAlt}
               />

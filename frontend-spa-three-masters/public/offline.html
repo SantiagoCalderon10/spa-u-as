@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Sin conexión | Three Masters</title>
+  <style>
+    /* Página autónoma: sin CSS externo ni fuentes de red, para que se vea
+       completa justo cuando no hay conexión. */
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      background: linear-gradient(160deg, #28111f 0%, #3d1e2b 55%, #783e50 100%);
+      color: #fff7fa;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      text-align: center;
+    }
+
+    main {
+      max-width: 420px;
+      padding: 40px 32px;
+      background-color: rgba(250, 246, 244, 0.06);
+      border: 1px solid rgba(203, 183, 190, 0.28);
+      border-radius: 22px;
+      backdrop-filter: blur(6px);
+    }
+
+    .marca {
+      margin: 0 0 6px;
+      color: #d4a0b0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: #cbb7be;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    button {
+      padding: 12px 26px;
+      background-color: #d4a0b0;
+      border: 0;
+      border-radius: 999px;
+      color: #28111f;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    button:hover,
+    button:focus-visible {
+      background-color: #fff7fa;
+      transform: translateY(-1px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+      button:hover { transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p class="marca">Three Masters · Spa de uñas</p>
+    <h1>Te quedaste sin conexión</h1>
+    <p>
+      La aplicación está instalada, pero necesita internet para consultar la
+      disponibilidad de la agenda y guardar una cita. Revisa tu red y vuelve a
+      intentarlo.
+    </p>
+    <button type="button" onclick="window.location.reload()">Reintentar</button>
+  </main>
+</body>
+
+</html>

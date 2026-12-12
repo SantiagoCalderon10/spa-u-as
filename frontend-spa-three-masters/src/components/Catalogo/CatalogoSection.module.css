@@ -1,6 +1,9 @@
 .section {
   padding: 5rem 2rem;
-  background-color: var(--catalog-surface);
+  background-color: var(--landing-surface-alt);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 100% 0%, color-mix(in srgb, var(--color-brand-soft) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 0% 100%, color-mix(in srgb, var(--landing-accent-soft) 90%, transparent) 0%, transparent 70%);
 }
 
 .container {
@@ -31,9 +34,20 @@
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent);
+  flex-shrink: 0;
 }
 
 .title {
@@ -99,7 +113,7 @@
   background-color: var(--catalog-wine);
   border-color: var(--catalog-wine);
   color: #ffffff;
-  box-shadow: 0 6px 14px rgba(120, 62, 80, 0.22);
+  box-shadow: var(--tone-shadow-brand-pill);
 }
 
 .grid {
@@ -116,6 +130,21 @@
   gap: 20px;
   height: 100%;
   min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 10px;
+  background-color: var(--catalog-surface);
+  overflow: hidden;
+  transition:
+    transform var(--motion-base) var(--ease-out-soft),
+    box-shadow var(--motion-base) var(--ease-out-soft),
+    border-color var(--motion-fast) ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--catalog-wine) 22%, var(--catalog-border));
+  box-shadow: var(--shadow-elevated);
 }
 
 .cardPhoto,
@@ -132,7 +161,6 @@
 .card:hover .cardPhoto,
 .card:hover .cardPhotoFallback {
   transform: scale(1.025);
-  box-shadow: var(--shadow-elevated);
 }
 
 .cardPhoto {
@@ -143,7 +171,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f4eaec 0%, #e7d9d4 100%);
+  background: var(--foto-vacia-catalogo);
   color: var(--catalog-wine);
 }
 
@@ -161,11 +189,11 @@
   font-size: 10px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--catalog-wine);
+  color: var(--landing-accent);
 }
 
 .cardTitle {
@@ -243,7 +271,7 @@
   padding: 0 20px;
   border-radius: 6px;
   background-color: var(--nav-accent);
-  box-shadow: 0 4px 12px rgba(120, 62, 80, 0.16);
+  box-shadow: var(--tone-shadow-brand-sm);
   color: #ffffff;
   font-family: var(--catalog-font-body);
   font-size: 13px;
@@ -251,7 +279,7 @@
   line-height: 1.5;
   white-space: nowrap;
   transition:
-    filter var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
     transform var(--motion-base) var(--ease-out-soft),
     box-shadow var(--motion-base) var(--ease-out-soft);
 }
@@ -264,14 +292,14 @@
 }
 
 .cardReserve:hover {
-  filter: brightness(1.08);
+  background-color: color-mix(in srgb, var(--nav-accent) 90%, #000);
   transform: translateY(-2px);
-  box-shadow: 0 9px 20px rgba(120, 62, 80, 0.24);
+  box-shadow: var(--tone-shadow-brand-md);
 }
 
 .cardReserve:active {
   transform: translateY(0) scale(0.98);
-  box-shadow: 0 3px 8px rgba(120, 62, 80, 0.2);
+  box-shadow: var(--tone-shadow-brand-xs);
 }
 
 .cardReserve:focus-visible {
@@ -293,13 +321,13 @@
 
 .referenceNotice {
   padding: 0.85rem 1.1rem;
-  border: 1px solid #ecd9b7;
+  border: 1px solid var(--color-warning-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-warning-soft);
   font-family: var(--catalog-font-body);
   font-size: 14px;
   line-height: 1.5;
-  color: #6f4a10;
+  color: var(--color-warning);
 }
 
 .footer {

@@ -1,0 +1,58 @@
+{
+  "id": "/",
+  "name": "Three Masters · Spa de uñas",
+  "short_name": "Three Masters",
+  "description": "Agenda tu cita, revisa el catálogo de servicios y gestiona tus reservas en Three Masters Spa de uñas.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#faf6f4",
+  "theme_color": "#a33e59",
+  "categories": ["lifestyle", "beauty", "health"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icono-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Reservar cita",
+      "short_name": "Reservar",
+      "description": "Elige servicio, profesional, fecha y hora.",
+      "url": "/reservar",
+      "icons": [
+        {
+          "src": "/icons/icono.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Mi cuenta",
+      "short_name": "Cuenta",
+      "description": "Consulta y gestiona tus citas.",
+      "url": "/cuenta",
+      "icons": [
+        {
+          "src": "/icons/icono.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}

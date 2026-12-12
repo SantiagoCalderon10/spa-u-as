@@ -1,0 +1,179 @@
+/* Detalle de una cita abierta desde el calendario del día. */
+
+.datos {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-item);
+}
+
+.dato {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 13px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.dato:first-child {
+  border-top: 0;
+}
+
+.dato dt {
+  color: var(--admin-text-subtle);
+  font-family: var(--admin-font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.dato dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--admin-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dato dd a {
+  color: var(--admin-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.dato dd a:hover {
+  text-decoration: underline;
+}
+
+.precio {
+  padding: 1px 8px;
+  background-color: var(--tone-tint);
+  border-radius: 999px;
+  color: var(--admin-text-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background-color: var(--admin-neutral-bg);
+  border-radius: 999px;
+  color: var(--admin-neutral-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.estado[data-estado='confirmada'] {
+  background-color: var(--admin-accent-soft);
+  color: var(--admin-primary-dark);
+}
+
+.estado[data-estado='completada'] {
+  background-color: var(--admin-success-bg);
+  color: var(--admin-success-text);
+}
+
+.estado[data-estado='cancelada'] {
+  background-color: var(--admin-danger-soft);
+  color: var(--admin-danger);
+}
+
+.estado[data-estado='noAsistio'] {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.estadoPunto {
+  width: 6px;
+  height: 6px;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+
+.motivo {
+  padding: 11px 13px;
+  background-color: var(--admin-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--admin-radius-control);
+  color: var(--color-danger-strong);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.nota {
+  padding-top: 14px;
+  border-top: 1px solid var(--admin-border);
+  color: var(--admin-text-subtle);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: var(--admin-success-bg);
+  border: 1px solid color-mix(in srgb, var(--admin-success-text) 28%, transparent);
+  border-radius: var(--admin-radius-control);
+  color: var(--admin-success-text);
+  font-family: var(--admin-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.whatsapp:hover {
+  background-color: color-mix(in srgb, var(--admin-success-text) 12%, var(--admin-success-bg));
+  border-color: var(--admin-success-text);
+  transform: translateY(-1px);
+}
+
+.whatsapp:focus-visible {
+  outline: 2px solid var(--admin-success-text);
+  outline-offset: 2px;
+}
+
+.whatsapp svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  .dato {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp {
+    transition: none;
+  }
+
+  .whatsapp:hover {
+    transform: none;
+  }
+}

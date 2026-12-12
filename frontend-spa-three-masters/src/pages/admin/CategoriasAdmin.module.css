@@ -36,8 +36,8 @@
   width: 100%;
   height: 40px;
   padding: 0 14px 0 38px;
-  background-color: #fbfaf9;
-  border: 1px solid #e2dbd7;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
   border-radius: var(--admin-radius-control);
   color: var(--admin-text);
   font-family: var(--admin-font-sans);
@@ -46,18 +46,18 @@
 }
 
 .entradaBusqueda::placeholder {
-  color: #a49a9d;
+  color: var(--admin-field-placeholder);
 }
 
 .entradaBusqueda:hover {
-  border-color: #d3c9c6;
+  border-color: var(--admin-field-border-hover);
 }
 
 .entradaBusqueda:focus {
   outline: none;
   background-color: var(--admin-surface);
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(122, 58, 85, 0.12);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .selector {
@@ -71,10 +71,10 @@
   width: 100%;
   height: 40px;
   padding: 0 34px 0 13px;
-  background-color: #fbfaf9;
-  border: 1px solid #e2dbd7;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
   border-radius: var(--admin-radius-control);
-  color: #5c5257;
+  color: var(--admin-text-muted);
   font-family: var(--admin-font-sans);
   font-size: 12.5px;
   font-weight: 500;
@@ -83,14 +83,14 @@
 }
 
 .select:hover {
-  border-color: #d3c9c6;
+  border-color: var(--admin-field-border-hover);
 }
 
 .select:focus {
   outline: none;
   background-color: var(--admin-surface);
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(122, 58, 85, 0.12);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .iconoSelector {
@@ -148,7 +148,7 @@
 }
 
 .fila:hover {
-  background-color: #fcfaf9;
+  background-color: var(--admin-field-bg);
 }
 
 .fila:hover > td:first-child,
@@ -245,7 +245,7 @@
 
 .chipVacio {
   background-color: var(--admin-neutral-bg);
-  border-color: #e4deda;
+  border-color: var(--admin-border);
   color: var(--admin-neutral-text);
   font-weight: 500;
 }
@@ -275,22 +275,22 @@
 
 .estadoActivo {
   background-color: var(--admin-success-bg);
-  border-color: #cfdecf;
+  border-color: var(--color-positive-border);
   color: var(--admin-success-text);
 }
 
 .estadoActivo:hover:not(:disabled) {
-  border-color: #a9c4ab;
+  border-color: var(--color-positive);
 }
 
 .estadoPausado {
   background-color: var(--admin-neutral-bg);
-  border-color: #e2dbd7;
+  border-color: var(--admin-field-border);
   color: var(--admin-neutral-text);
 }
 
 .estadoPausado:hover:not(:disabled) {
-  border-color: #cdc2bd;
+  border-color: var(--tone-border-strong);
 }
 
 .punto {
@@ -429,7 +429,7 @@
   }
 
   .fila:hover {
-    background-color: #fdfbfa;
+    background-color: var(--tone-surface-warm);
   }
 
   .fila > th,

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { mensajeDeError } from '../../utils/catalogo';
 import {
   claveFechaDeCita,
@@ -22,6 +23,7 @@ const MAX_MOTIVO = 240;
 
 export default function CancelarCitaFormulario({ cita, onGuardar, onCerrar }) {
   const idMotivo = useId();
+  const { contenido } = useConfiguracion();
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
   const [errorGeneral, setErrorGeneral] = useState('');
@@ -54,6 +56,7 @@ export default function CancelarCitaFormulario({ cita, onGuardar, onCerrar }) {
         fecha: claveFechaDeCita(cita),
         hora: cita.horaInicio,
         motivo: texto,
+        negocio: contenido.marca.nombre,
       });
 
       setTelefono(numero);

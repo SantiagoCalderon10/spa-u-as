@@ -22,10 +22,16 @@
   /* Status colors */
   --color-positive: #1c6b45;
   --color-positive-soft: #e9f2ec;
+  --color-positive-border: #c3dcc8;
   --color-warning: #855410;
   --color-warning-soft: #faf0df;
+  --color-warning-border: #ecd9b7;
   --color-danger: #932c40;
+  --color-danger-strong: #661f2c;
   --color-danger-soft: #f8e9ec;
+  --color-danger-border: #ecc7ce;
+  --color-info: #414a76;
+  --color-info-soft: #eef0f7;
 
   /* Shadows with soft blur and natural offset */
   --shadow-subtle: 0 4px 16px rgba(40, 17, 31, 0.05);
@@ -63,6 +69,18 @@
   --hero-plum: #3d1e2b;
   --hero-sand: #f4eee6;
 
+  /* Cortina, destello y respaldo del hero (base vino; el tema los reescribe) */
+  --hero-veil-strong: rgba(42, 21, 32, 1);
+  --hero-veil-mid: rgba(42, 21, 32, 0.63);
+  --hero-veil-soft: rgba(42, 21, 32, 0.53);
+  --hero-veil-clear: rgba(42, 21, 32, 0);
+  --hero-glow: #6d3c50;
+  /* Destello cálido complementario (acento) para romper el monocromo. */
+  --hero-glow-warm: #6a4a2a;
+  --hero-gradient-start: #2a1520;
+  --hero-gradient-mid: #3d1e2b;
+  --hero-gradient-end: #5c3042;
+
   /* Barra de navegación pública (diseño Figma) */
   --nav-surface: rgba(250, 246, 242, 0.94);
   --nav-border: #e7e0db;
@@ -72,10 +90,43 @@
 
   /* Secciones nuevas de la landing (fondo base del diseño: #F4EEE6) */
   --landing-surface: #f4eee6;
+  /* Superficie alterna (arena + tinte de marca) para ritmo entre secciones. */
+  --landing-surface-alt: #f7efe9;
   --landing-plum: #3d1e2b;
   --landing-rose-soft: #e8b8c8;
   --landing-cream: #faf0f3;
   --landing-muted: #cbb7be;
+  /* Acento de contraste (segundo color) para antetítulos, iconos y detalles. */
+  --landing-accent: #8a6116;
+  --landing-accent-on-dark: #d7c59a;
+  --landing-accent-soft: #f5efe4;
+  --landing-accent-border: #dbcba8;
+
+  /* Relleno de las fotos todavía no subidas (base vino; el tema lo reescribe) */
+  --foto-vacia: linear-gradient(135deg, #e6d3d9 0%, #c9a6b2 100%);
+  --foto-vacia-catalogo: linear-gradient(135deg, #f4eaec 0%, #e7d9d4 100%);
+
+  /* Tonos compartidos: superficies, bordes y textos (el tema los reescribe) */
+  --tone-surface: #ffffff;
+  --tone-surface-warm: #faf6f4;
+  --tone-surface-soft: #f4eee6;
+  --tone-tint: #f4eaec;
+  --tone-tint-strong: #f3ece8;
+  --tone-border: #e5dad4;
+  --tone-border-strong: #c4b0a7;
+  --tone-text: #3c3037;
+  --tone-text-muted: #64565e;
+  --tone-text-subtle: #9a8b91;
+
+  /* Sombras y anillos de marca (el tema los reescribe) */
+  --tone-shadow-brand: rgba(120, 62, 80, 0.16);
+  --tone-shadow-brand-strong: rgba(120, 62, 80, 0.24);
+  --tone-shadow-brand-xs: 0 3px 8px rgba(120, 62, 80, 0.2);
+  --tone-shadow-brand-sm: 0 4px 12px rgba(120, 62, 80, 0.16);
+  --tone-shadow-brand-md: 0 9px 20px rgba(120, 62, 80, 0.24);
+  --tone-shadow-brand-pill: 0 6px 14px rgba(120, 62, 80, 0.22);
+  --tone-ring-brand: 0 0 0 3px rgba(120, 62, 80, 0.12);
+  --tone-ring-strong: 0 0 0 3px rgba(163, 62, 89, 0.14);
 
   /* Panel de administración (diseño Figma · tokens derivados de A-04 y A-06) */
   --admin-bg: #f6f4f1;
@@ -95,6 +146,15 @@
   --admin-success-text: #3f5f47;
   --admin-neutral-bg: #efebe9;
   --admin-neutral-text: #6e666a;
+  --admin-field-bg: #fbfaf9;
+  --admin-field-border: #e2dbd7;
+  --admin-field-border-hover: #d3c9c6;
+  --admin-field-placeholder: #a79da0;
+  --admin-focus-ring: 0 0 0 3px rgba(122, 58, 85, 0.12);
+  --admin-focus-ring-soft: 0 0 0 3px rgba(122, 58, 85, 0.1);
+  --admin-shadow-button: 0 2px 6px rgba(94, 39, 66, 0.18);
+  --admin-shadow-button-hover: 0 5px 14px rgba(94, 39, 66, 0.24);
+  --tone-ring-danger: 0 0 0 3px rgba(147, 44, 64, 0.14);
   --admin-danger-soft: #f8e9ec;
   --admin-danger: #932c40;
 
@@ -123,10 +183,10 @@
   --ease-spring: cubic-bezier(0.34, 1.46, 0.64, 1);
 }
 
-/* Custom Selection Theme */
+/* Custom Selection Theme (tematizable por negocio) */
 ::selection {
-  background-color: #e9ccd4;
-  color: #28111f;
+  background-color: var(--color-selection-bg, #e9ccd4);
+  color: var(--color-selection-text, #28111f);
 }
 
 /* Custom Scrollbar */
@@ -137,12 +197,12 @@
   background: var(--color-surface-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4c2bb;
+  background: var(--scrollbar-thumb, #d4c2bb);
   border-radius: var(--radius-pill);
   border: 2px solid var(--color-surface-page);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b59f97;
+  background: var(--scrollbar-thumb-hover, #b59f97);
 }
 
 /* Base resets */

@@ -4,19 +4,19 @@
   align-items: center;
   gap: 12px;
   padding: 13px 14px;
-  background-color: #fbfaf9;
-  border: 1px solid #e2dbd7;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
   border-radius: var(--admin-radius-item);
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .interruptor:hover {
-  border-color: #d3c9c6;
+  border-color: var(--admin-field-border-hover);
 }
 
 .interruptor:has(.control:checked) {
-  background-color: #fdf9fb;
+  background-color: var(--admin-accent-soft);
   border-color: var(--admin-accent-border);
 }
 
@@ -34,7 +34,7 @@
   width: 42px;
   height: 24px;
   border-radius: 999px;
-  background-color: #d9cec9;
+  background-color: var(--tone-border-strong);
   transition: background-color 0.18s ease;
 }
 
