@@ -210,11 +210,27 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  user-select: none;
+}
+
+/*
+ * El texto se puede seleccionar y copiar (direcciones, teléfonos, códigos de
+ * cita). En pantallas táctiles se evita el destello azul del navegador y el
+ * retardo de 300 ms de los controles.
+ */
+a,
+button,
+input,
+select,
+textarea,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Compensa la barra de navegación fija al saltar a una sección */
@@ -263,6 +279,19 @@ select {
   font-family: var(--font-sans);
   font-size: 1rem;
   color: var(--color-text-body);
+}
+
+/*
+ * En iOS, enfocar un campo con menos de 16px amplía la página y descoloca el
+ * formulario. Los CSS Modules con tipografía propia repiten esta regla; aquí
+ * queda cubierto el estilo base.
+ */
+@media (max-width: 820px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 h1, h2, h3, h4 {

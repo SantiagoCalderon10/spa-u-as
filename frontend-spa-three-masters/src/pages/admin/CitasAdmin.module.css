@@ -575,6 +575,11 @@ a.telefono:hover {
     padding: 14px 16px;
   }
 
+  /* Conmutador Tabla / Calendario con altura táctil cómoda. */
+  .vistaBoton {
+    height: 38px;
+  }
+
   .busqueda {
     flex-basis: 100%;
   }

@@ -515,6 +515,22 @@
   .leyenda {
     width: 100%;
   }
+
+  /* Agenda más compacta: el eje de horas y las columnas se estrechan para
+     ver más profesionales antes de tener que desplazar. */
+  .marco {
+    --calendario-eje: 46px;
+    --calendario-columna: 150px;
+  }
+
+  .horaEtiqueta {
+    right: 5px;
+  }
+
+  .colCabecera {
+    padding: 9px 10px;
+    gap: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,7 +8,7 @@ const PANEL_POR_ROL = {
   cliente: '/cuenta/perfil',
 };
 
-export default function RutaPrivada({ roles = ['administrador'], loginPath = '/admin/login' }) {
+export default function RutaPrivada({ roles = ['administrador'], loginPath = '/cuenta' }) {
   const { usuario, cargando } = useAuth();
   const ubicacion = useLocation();
 

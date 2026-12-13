@@ -431,8 +431,10 @@ export default function CalendarioDiaCitas({
           <div
             className={styles.grilla}
             style={{
-              gridTemplateColumns: `64px repeat(${modelo.columnas.length}, minmax(176px, 1fr))`,
-              minWidth: `${64 + modelo.columnas.length * 176}px`,
+              // El ancho del eje y de cada columna vive en CSS: en el celular
+              // se reducen para que quepan más profesionales sin desplazar.
+              gridTemplateColumns: `var(--calendario-eje, 64px) repeat(${modelo.columnas.length}, minmax(var(--calendario-columna, 176px), 1fr))`,
+              minWidth: `calc(var(--calendario-eje, 64px) + ${modelo.columnas.length} * var(--calendario-columna, 176px))`,
               '--px-hora': `${PX_HORA}px`,
             }}
           >

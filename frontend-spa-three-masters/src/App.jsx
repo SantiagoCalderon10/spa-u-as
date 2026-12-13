@@ -11,7 +11,6 @@ import PublicLayout from './layouts/PublicLayout';
 import CategoriasAdminPage from './pages/admin/CategoriasAdminPage';
 import CitasAdminPage from './pages/admin/CitasAdminPage';
 import HorariosAdminPage from './pages/admin/HorariosAdminPage';
-import LoginPage from './pages/admin/LoginPage';
 import NegocioAdminPage from './pages/admin/NegocioAdminPage';
 import ProfesionalesAdminPage from './pages/admin/ProfesionalesAdminPage';
 import ResumenAdminPage from './pages/admin/ResumenAdminPage';
@@ -34,6 +33,19 @@ function ScrollToTop() {
   return null;
 }
 
+/**
+ * `/admin/login` sobrevive solo por enlaces antiguos y marcadores: el acceso
+ * vive únicamente en `/cuenta`. Se conserva el destino solicitado para volver
+ * a él después de iniciar sesión.
+ */
+function RedirigirAcceso() {
+  const ubicacion = useLocation();
+  // Sin destino previo se asume que viene del panel: así el acceso muestra el
+  // texto del equipo en lugar del de clientas.
+  const estado = ubicacion.state ?? { desde: { pathname: '/admin' } };
+  return <Navigate to="/cuenta" replace state={estado} />;
+}
+
 function App() {
   return (
     <ConfiguracionProvider>
@@ -53,7 +65,7 @@ function App() {
                 <Route path="cuenta/citas/:id" element={<DetalleCitaPage />} />
               </Route>
             </Route>
-            <Route path="/admin/login" element={<LoginPage />} />
+            <Route path="/admin/login" element={<RedirigirAcceso />} />
             <Route element={<RutaPrivada roles={['administrador']} />}>
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Navigate to="resumen" replace />} />

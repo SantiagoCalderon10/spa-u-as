@@ -486,6 +486,14 @@ select.control {
   color: var(--admin-text);
 }
 
+@media (max-width: 820px) {
+  /* iOS amplía la página al enfocar un campo de menos de 16px. */
+  .control {
+    min-height: 46px;
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 620px) {
   .filaTres,
   .filaDos,

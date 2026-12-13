@@ -21,6 +21,13 @@ const DESTINO_POR_ROL = {
   profesional: '/profesional/agenda',
 };
 
+// Raíz de cada rol: permite respetar un enlace profundo (p. ej. /admin/citas)
+// cuando la persona fue enviada aquí desde una ruta privada.
+const RAIZ_POR_ROL = {
+  cliente: '/cuenta',
+  administrador: '/admin',
+  profesional: '/profesional',
+};
 
 const REGISTRO_INICIAL = {
   nombrecompleto: '',
@@ -43,14 +50,24 @@ export default function CuentaPage() {
   const [errorGeneral, setErrorGeneral] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario) {
-    return <Navigate to={DESTINO_POR_ROL[usuario.rol] ?? '/'} replace />;
-  }
+  const solicitado = ubicacion.state?.desde?.pathname ?? '';
+  // Quien viene rebotado de /admin o /profesional encuentra el mismo acceso,
+  // con el texto del equipo en lugar del de clientas.
+  const esEquipo =
+    solicitado.startsWith('/admin') || solicitado.startsWith('/profesional');
 
-  const destino = () => {
-    const solicitado = ubicacion.state?.desde?.pathname;
-    return solicitado && solicitado.startsWith('/cuenta') ? solicitado : '/cuenta/perfil';
+  const destinoDe = (rol) => {
+    const raiz = RAIZ_POR_ROL[rol];
+    if (!raiz) return '/';
+    if (solicitado && (solicitado === raiz || solicitado.startsWith(`${raiz}/`))) {
+      return solicitado;
+    }
+    return DESTINO_POR_ROL[rol] ?? raiz;
   };
+
+  if (usuario) {
+    return <Navigate to={destinoDe(usuario.rol)} replace />;
+  }
 
   const cambiarModo = (nuevo) => {
     setModo(nuevo);
@@ -89,7 +106,6 @@ export default function CuentaPage() {
       nuevos.confirmar = 'Las contraseñas no coinciden.';
     }
 
-    
     setErrores(nuevos);
     return Object.keys(nuevos).length === 0;
   };
@@ -102,7 +118,7 @@ export default function CuentaPage() {
     setEnviando(true);
     try {
       const cuenta = await iniciarSesion(normalizarCorreo(correo), contrasena);
-      navegar(DESTINO_POR_ROL[cuenta?.rol] ?? destino(), { replace: true });
+      navegar(destinoDe(cuenta?.rol), { replace: true });
     } catch (error) {
       setErrorGeneral(
         mensajeDeError(error, 'No pudimos iniciar sesión. Revisa tus datos e intenta de nuevo.')
@@ -141,6 +157,9 @@ export default function CuentaPage() {
 
   const campoRegistro = (nombre) => {
     const esTelefono = nombre === 'telefono';
+    const esCorreo = nombre === 'correo';
+    const esContrasena = nombre === 'contrasena' || nombre === 'confirmar';
+    const esNombre = nombre === 'nombrecompleto';
 
     return {
       id: `registro-${nombre}`,
@@ -152,6 +171,13 @@ export default function CuentaPage() {
           : evento.target.value;
         setRegistro((previo) => ({ ...previo, [nombre]: valor }));
       },
+      // Teclados y correctores adecuados en el celular: el correo nunca se
+      // capitaliza y las contraseñas no se "corrigen" solas.
+      inputMode: esTelefono ? 'tel' : esCorreo ? 'email' : undefined,
+      autoCapitalize: esNombre ? 'words' : esCorreo || esContrasena ? 'none' : undefined,
+      autoCorrect: esCorreo || esContrasena ? 'off' : undefined,
+      spellCheck: esCorreo || esContrasena ? false : undefined,
+      enterKeyHint: nombre === 'confirmar' ? 'go' : 'next',
       'aria-invalid': Boolean(errores[nombre]),
       'aria-describedby': errores[nombre] ? `registro-${nombre}-error` : undefined,
       ...(esTelefono
@@ -164,55 +190,68 @@ export default function CuentaPage() {
     <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <span className={styles.eyebrow}>Tu espacio</span>
-          <h1 className={styles.title}>Mi cuenta</h1>
+          <span className={styles.eyebrow}>
+            {esEquipo ? 'Espacio de gestión' : 'Tu espacio'}
+          </span>
+          <h1 className={styles.title}>
+            {esEquipo ? 'Acceso del equipo' : 'Mi cuenta'}
+          </h1>
           <p className={styles.subtitle}>
-            Crea tu cuenta para reservar más rápido, revisar tus citas y mantener tus datos
-            al día. La cuenta es opcional: también puedes reservar sin crearla.
+            {esEquipo
+              ? 'Ingresa con tu cuenta de administración o profesional para gestionar la agenda y el catálogo del atelier.'
+              : 'Crea tu cuenta para reservar más rápido, revisar tus citas y mantener tus datos al día. La cuenta es opcional: también puedes reservar sin crearla.'}
           </p>
         </header>
 
-        <div className={styles.layout}>
-          <aside className={styles.aside} aria-label="Qué puedes hacer con tu cuenta">
-            <h2 className={styles.asideTitle}>Con tu cuenta puedes</h2>
-            <ul className={styles.lista}>
-              <li>Ver y actualizar tus datos de contacto.</li>
-              <li>Consultar tus citas próximas y tu historial.</li>
-              <li>Reservar sin volver a escribir tu información.</li>
-            </ul>
-            <p className={styles.asideNote}>
-              ¿Solo quieres agendar?{' '}
-              <Link to="/reservar" className={styles.textLink}>
-                Reserva como invitada
-              </Link>
-              .
-            </p>
-          </aside>
+        <div className={`${styles.layout} ${esEquipo ? styles.layoutSolo : ''}`}>
+          {!esEquipo && (
+            <aside className={styles.aside} aria-label="Qué puedes hacer con tu cuenta">
+              <h2 className={styles.asideTitle}>Con tu cuenta puedes</h2>
+              <ul className={styles.lista}>
+                <li>Ver y actualizar tus datos de contacto.</li>
+                <li>Consultar tus citas próximas y tu historial.</li>
+                <li>Reservar sin volver a escribir tu información.</li>
+              </ul>
+              <p className={styles.asideNote}>
+                ¿Solo quieres agendar?{' '}
+                <Link to="/reservar" className={styles.textLink}>
+                  Reserva como invitada
+                </Link>
+                .
+              </p>
+            </aside>
+          )}
 
           <section className={styles.card} aria-labelledby="cuenta-form-title">
-            <div className={styles.tabs} role="tablist" aria-label="Entrar o crear cuenta">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modo === 'login'}
-                className={`${styles.tab} ${modo === 'login' ? styles.tabActive : ''}`}
-                onClick={() => cambiarModo('login')}
-              >
-                Iniciar sesión
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modo === 'registro'}
-                className={`${styles.tab} ${modo === 'registro' ? styles.tabActive : ''}`}
-                onClick={() => cambiarModo('registro')}
-              >
-                Crear cuenta
-              </button>
-            </div>
+            {!esEquipo && (
+              <div className={styles.tabs} role="tablist" aria-label="Entrar o crear cuenta">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={modo === 'login'}
+                  className={`${styles.tab} ${modo === 'login' ? styles.tabActive : ''}`}
+                  onClick={() => cambiarModo('login')}
+                >
+                  Iniciar sesión
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={modo === 'registro'}
+                  className={`${styles.tab} ${modo === 'registro' ? styles.tabActive : ''}`}
+                  onClick={() => cambiarModo('registro')}
+                >
+                  Crear cuenta
+                </button>
+              </div>
+            )}
 
-            <h2 key={`titulo-${modo}`} className={styles.cardTitle} id="cuenta-form-title">
-              {modo === 'login' ? 'Bienvenida de nuevo' : 'Crea tu cuenta'}
+            <h2 key={`titulo-${modo}-${esEquipo}`} className={styles.cardTitle} id="cuenta-form-title">
+              {modo === 'login'
+                ? esEquipo
+                  ? 'Inicia sesión'
+                  : 'Bienvenida de nuevo'
+                : 'Crea tu cuenta'}
             </h2>
 
             {errorGeneral && (
@@ -233,6 +272,11 @@ export default function CuentaPage() {
                     name="correo"
                     type="email"
                     autoComplete="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="next"
                     value={correo}
                     onChange={(evento) => setCorreo(evento.target.value)}
                     aria-invalid={Boolean(errores.correo)}
@@ -254,6 +298,7 @@ export default function CuentaPage() {
                     id="cuenta-contrasena"
                     name="contrasena"
                     autoComplete="current-password"
+                    enterKeyHint="go"
                     value={contrasena}
                     onChange={(evento) => setContrasena(evento.target.value)}
                     aria-invalid={Boolean(errores.contrasena)}
@@ -384,6 +429,12 @@ export default function CuentaPage() {
                 </button>
               </form>
             )}
+
+            <p className={styles.pie}>
+              <Link to="/" className={styles.textLink}>
+                Volver al inicio
+              </Link>
+            </p>
           </section>
         </div>
       </div>

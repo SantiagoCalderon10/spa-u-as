@@ -115,7 +115,7 @@ graph LR
 
 | Rol | Alcance y Vistas | Permisos Clave |
 | :--- | :--- | :--- |
-| **Público / Invitado** | `/`, `/reservar`, `/cita/:token`, `/cuenta` | Consulta catálogo, revisa disponibilidad en tiempo real, reserva sin cuenta, gestiona o cancela su cita por token seguro. |
+| **Público / Invitado** | `/`, `/reservar`, `/cita/:token`, `/cuenta` | Consulta catálogo, revisa disponibilidad en tiempo real, reserva sin cuenta, gestiona o cancela su cita por token seguro. `/cuenta` es el **único acceso**: allí inicia sesión el equipo (`/admin`, `/profesional`) y la clienta, y también puede crear cuenta. `/admin/login` solo redirige. |
 | **Cliente** | `/cuenta/perfil`, `/cuenta/citas/:id` | Gestiona su perfil (nombre, teléfono, correo), historial de citas propias y cancelación directa autenticada. |
 | **Profesional** | `/profesional/agenda` | Consulta su agenda del día y fechas futuras, visualiza clientas y servicios asignados, cancela citas justificando motivo. |
 | **Administrador** | `/admin/*` (`resumen`, `citas`, `servicios`, `categorias`, `profesionales`, `horarios`) | Control total, CRUD de catálogos y personal, reprogramación de citas, estadísticas con filtros temporales. |
@@ -204,5 +204,13 @@ Estado de las prioridades técnicas de cierre:
    - [`vercel.json`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/vercel.json): `Cache-Control: must-revalidate` para `sw.js`, `manifest.webmanifest` y `offline.html`, más `Service-Worker-Allowed: /`.
    - Verificación manual: `npm run build` + `npm run preview` (el SW solo existe en producción y `localhost` es contexto seguro), DevTools → Application → Manifest/Service Workers y Network → Offline. Sin conexión solo hay shell: disponibilidad, catálogo y panel requieren la API.
    - Pendientes: personalizar `name`/`short_name`/colores del manifiesto por instancia (es estático, no lee `Negocio`) y exportar `icono-192.png`/`icono-512.png` si se quiere icono raster en lanzadores Android.
+
+10. **Experiencia móvil y acceso único:** ✅ **COMPLETADO**
+   - **Un solo acceso:** [`CuentaPage`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/pages/publico/CuentaPage.jsx) (`/cuenta`) inicia sesión y permite crear cuenta. `RutaPrivada` redirige aquí conservando `state.desde`, y al entrar se respeta ese destino si pertenece al panel del rol (por ejemplo `/admin/citas`). `/admin/login` quedó como redirección para marcadores antiguos; se eliminó `LoginPage`. El cierre de sesión del equipo vuelve a `/cuenta` con el texto de gestión.
+   - **Campos sin zoom en iOS:** `index.html` declara `viewport-fit=cover` e `interactive-widget=resizes-content`; los campos suben a 16px por debajo de 820px mediante la regla base de `index.css` y las reglas propias de `Cuenta`, `Reserva`, `PerfilCliente` y los controles de `Formulario` (los que usan las fichas del panel, incluida `Negocio`).
+   - **Bordes seguros:** `env(safe-area-inset-*)` en la barra superior, el pie, los paneles de administración, el chatbot, el aviso de actualización, los diálogos y los menús flotantes.
+   - **Menú móvil:** [`Navbar`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/Navbar/Navbar.jsx) recupera la marca con monograma y añade un panel desplegable (enlaces, reserva y cuenta) por debajo de 1024px, con cierre por `Escape` y al navegar; los objetivos táctiles miden ≥44px.
+   - **Lectura y selección:** se retiró el `user-select: none` global para poder copiar direcciones y teléfonos, y se conserva `touch-action: manipulation` para evitar el retardo táctil.
+   - **Calendario del panel:** en ≤720px el eje de horas y las columnas se estrechan (variables `--calendario-eje` y `--calendario-columna`) para ver más profesionales antes de desplazar; la tabla de citas ya cambiaba a tarjetas a 1280px.
 
 

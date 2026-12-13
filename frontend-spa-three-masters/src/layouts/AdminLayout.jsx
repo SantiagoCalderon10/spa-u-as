@@ -270,7 +270,8 @@ export default function AdminLayout() {
 
   const salir = () => {
     cerrarSesion();
-    navegar('/admin/login', { replace: true });
+    // El acceso vive en /cuenta; el estado mantiene el texto del equipo.
+    navegar('/cuenta', { replace: true, state: { desde: { pathname: '/admin' } } });
   };
 
   return (

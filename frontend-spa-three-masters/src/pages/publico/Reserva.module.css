@@ -874,11 +874,17 @@
 
 @media (max-width: 720px) {
   .page {
-    padding: 2.5rem 1.25rem 3.5rem;
+    padding: 2.5rem 1.25rem calc(3.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .panel {
     padding: 1.4rem;
+  }
+
+  /* iOS amplía la página al enfocar un campo de menos de 16px. */
+  .input,
+  .textarea {
+    font-size: 16px;
   }
 
   .actions,
@@ -894,6 +900,30 @@
   .panelHead {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar {
+    width: 100%;
+    padding: 0.85rem 0.75rem 1rem;
+  }
+
+  .calendarGrid {
+    gap: 0.15rem;
+  }
+
+  .calendarNav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .panel {
+    padding: 1.15rem;
+  }
+
+  .step {
+    padding: 0.5rem 0.8rem;
   }
 }
 

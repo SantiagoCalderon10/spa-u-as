@@ -52,6 +52,12 @@
   align-items: start;
 }
 
+/* Acceso del equipo: sin columna informativa, la tarjeta queda centrada. */
+.layoutSolo {
+  grid-template-columns: minmax(0, 480px);
+  justify-content: center;
+}
+
 /* ------------------------------- Aside ------------------------------- */
 
 .aside {
@@ -234,6 +240,15 @@
   color: var(--catalog-muted);
 }
 
+.pie {
+  margin: 0;
+  text-align: center;
+  font-family: var(--catalog-font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--catalog-muted);
+}
+
 .error {
   font-family: var(--catalog-font-label);
   font-size: 12px;
@@ -334,15 +349,45 @@
   .layout {
     grid-template-columns: 1fr;
   }
+
+  /* El acceso del equipo conserva una tarjeta de lectura cómoda. */
+  .layoutSolo {
+    grid-template-columns: minmax(0, 480px);
+    justify-content: center;
+  }
 }
 
 @media (max-width: 560px) {
   .page {
-    padding: 2.5rem 1.25rem 3.5rem;
+    /* El inset inferior evita que el último campo quede bajo la barra gestual. */
+    padding: 2rem 1rem calc(3rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .container {
+    gap: 1.75rem;
   }
 
   .card,
   .aside {
-    padding: 1.5rem;
+    padding: 1.35rem 1.15rem;
+  }
+
+  .cardTitle {
+    font-size: 1.4rem;
+  }
+
+  .tab {
+    min-height: 42px;
+  }
+
+  /* iOS amplía la página al enfocar un campo de menos de 16px. */
+  .input {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .primary {
+    width: 100%;
+    min-height: 48px;
   }
 }

@@ -118,7 +118,7 @@ export default function ProfesionalLayout() {
 
   const salir = () => {
     cerrarSesion();
-    navegar('/admin/login', { replace: true });
+    navegar('/cuenta', { replace: true, state: { desde: { pathname: '/profesional' } } });
   };
 
   return (

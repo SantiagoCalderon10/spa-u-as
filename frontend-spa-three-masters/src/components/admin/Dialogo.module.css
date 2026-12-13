@@ -163,11 +163,11 @@
   }
 
   .cabecera {
-    padding: 20px 20px 16px;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 16px;
   }
 
   .cuerpo {
-    padding: 20px 20px 28px;
+    padding: 20px 20px calc(28px + env(safe-area-inset-bottom, 0px));
   }
 
   .titulo {

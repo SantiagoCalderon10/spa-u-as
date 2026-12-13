@@ -1,7 +1,7 @@
 .contenedor {
   position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   z-index: 110;
   display: flex;
   flex-direction: column;
@@ -36,6 +36,8 @@
 .panel {
   width: min(360px, calc(100vw - 3rem));
   max-height: min(70vh, 560px);
+  /* En móviles con barra dinámica la ventana cambia al abrir el teclado. */
+  max-height: min(70dvh, 560px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -76,8 +78,8 @@
 }
 
 .cerrar {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   color: var(--color-text-inverse);
@@ -190,8 +192,8 @@
 }
 
 .enviar {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -216,8 +218,8 @@
 
 @media (max-width: 480px) {
   .contenedor {
-    right: 1rem;
-    bottom: 1rem;
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
   .panel {
