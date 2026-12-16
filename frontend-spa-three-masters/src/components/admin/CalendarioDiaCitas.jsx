@@ -525,21 +525,29 @@ export default function CalendarioDiaCitas({
                 {columna.citas.map((cita) => {
                   const desde = aMinutos(cita.horaInicio);
                   const hasta = aMinutos(cita.horaFin);
+                  const duracion = hasta - desde;
+                  const compacta = Number.isFinite(duracion) && duracion <= 45;
                   const carril = columna.carriles.get(cita._id) ?? { carril: 0, carriles: 1 };
                   const nombre = nombreClienteDeCita(cita);
                   const servicio = nombreServicioDeCita(cita);
                   const ancho = 100 / carril.carriles;
+                  const horaEtiqueta = compacta
+                    ? Number.isFinite(desde)
+                      ? minutosAHora(desde)
+                      : formatearHora(cita.horaInicio)
+                    : `${formatearHora(cita.horaInicio)} – ${formatearHora(cita.horaFin)}`;
 
                   return (
                     <button
                       type="button"
                       className={styles.cita}
                       data-estado={cita.estado}
+                      data-compacta={compacta ? 'true' : undefined}
                       key={cita._id}
                       onClick={() => onGestionar?.(cita)}
                       style={{
                         top: `${posicion(desde)}px`,
-                        height: `${Math.max(((hasta - desde) / 60) * PX_HORA - 2, 26)}px`,
+                        height: `${Math.max((duracion / 60) * PX_HORA - 2, 26)}px`,
                         left: `calc(${carril.carril * ancho}% + 5px)`,
                         width: `calc(${ancho}% - 10px)`,
                       }}
@@ -550,9 +558,7 @@ export default function CalendarioDiaCitas({
                         cita.horaInicio
                       )} a ${formatearHora(cita.horaFin)}. Ver detalle y acciones.`}
                     >
-                      <span className={styles.citaHora}>
-                        {formatearHora(cita.horaInicio)} – {formatearHora(cita.horaFin)}
-                      </span>
+                      <span className={styles.citaHora}>{horaEtiqueta}</span>
                       <span className={styles.citaCliente}>{nombre}</span>
                       <span className={styles.citaServicio}>{servicio}</span>
                     </button>
