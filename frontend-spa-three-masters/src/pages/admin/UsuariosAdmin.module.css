@@ -1,0 +1,310 @@
+.panel {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-card);
+  box-shadow: var(--admin-shadow-card);
+  overflow: hidden;
+}
+
+.herramientas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.busqueda {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.iconoBusqueda {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  color: var(--admin-text-subtle);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.entradaBusqueda {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
+  border-radius: var(--admin-radius-control);
+  color: var(--admin-text);
+  font-family: var(--admin-font-sans);
+  font-size: 13px;
+}
+
+.entradaBusqueda:focus {
+  outline: none;
+  background-color: var(--admin-surface);
+  border-color: var(--admin-primary);
+  box-shadow: var(--admin-focus-ring);
+}
+
+.filtros {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.select {
+  min-height: 40px;
+  padding: 0 36px 0 12px;
+  background-color: var(--admin-field-bg);
+  border: 1px solid var(--admin-field-border);
+  border-radius: var(--admin-radius-control);
+  color: var(--admin-text);
+  font-family: var(--admin-font-sans);
+  font-size: 13px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238f888b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: var(--admin-focus-ring);
+}
+
+.conteo {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.tablaContenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 13px;
+}
+
+.tabla th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+  background-color: var(--admin-surface-muted);
+}
+
+.tabla tbody tr:hover {
+  background-color: var(--admin-surface-soft);
+}
+
+.nombreCelda {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 180px;
+}
+
+.nombre {
+  font-weight: 600;
+  color: var(--admin-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.etiquetaTu {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--admin-primary-dark);
+  background: var(--admin-accent-soft);
+  border: 1px solid var(--admin-accent-border);
+}
+
+.usuario,
+.correo {
+  color: var(--admin-text-muted);
+  word-break: break-word;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.rol_cliente {
+  color: #5b4b63;
+  background: #f6f1f8;
+  border-color: #eadfed;
+}
+
+.rol_profesional {
+  color: #6a4b2f;
+  background: #fbf4ee;
+  border-color: #f0e2d4;
+}
+
+.rol_administrador {
+  color: var(--admin-primary-dark);
+  background: var(--admin-accent-soft);
+  border-color: var(--admin-accent-border);
+}
+
+.activo {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: #d7ead8;
+}
+
+.inactivo {
+  color: #8a5a2b;
+  background: #fff8ef;
+  border-color: #f2dfc8;
+}
+
+.colAcciones {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.esqueletoLista {
+  padding: 12px 20px;
+}
+
+.esqueletoFila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 110px 100px 220px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.esqueletoFila:last-child {
+  border-bottom: 0;
+}
+
+.esqueletoNombre,
+.esqueletoCorreo,
+.esqueletoRol,
+.esqueletoEstado,
+.esqueletoAcciones {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+}
+
+.esqueletoNombre { width: 75%; }
+.esqueletoCorreo { width: 90%; }
+.esqueletoRol { width: 72px; }
+.esqueletoEstado { width: 68px; }
+.esqueletoAcciones { width: 180px; justify-self: end; }
+
+@media (max-width: 980px) {
+  .conteo {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .tabla {
+    min-width: 0;
+  }
+
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--admin-border);
+  }
+
+  .tabla td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 0;
+  }
+
+  .tabla td::before {
+    content: attr(data-label);
+    flex: 0 0 96px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--admin-text-muted);
+  }
+
+  .acciones {
+    justify-content: flex-start;
+  }
+
+  .colAcciones {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 620px) {
+  .filtros {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .select {
+    width: 100%;
+  }
+
+  .tabla td {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -15,6 +15,7 @@ import NegocioAdminPage from './pages/admin/NegocioAdminPage';
 import ProfesionalesAdminPage from './pages/admin/ProfesionalesAdminPage';
 import ResumenAdminPage from './pages/admin/ResumenAdminPage';
 import ServiciosAdminPage from './pages/admin/ServiciosAdminPage';
+import UsuariosAdminPage from './pages/admin/UsuariosAdminPage';
 import AgendaProfesionalPage from './pages/profesional/AgendaProfesionalPage';
 import LandingPage from './pages/LandingPage';
 import CitaTokenPage from './pages/publico/CitaTokenPage';
@@ -74,6 +75,7 @@ function App() {
                 <Route path="servicios" element={<ServiciosAdminPage />} />
                 <Route path="categorias" element={<CategoriasAdminPage />} />
                 <Route path="profesionales" element={<ProfesionalesAdminPage />} />
+                <Route path="usuarios" element={<UsuariosAdminPage />} />
                 <Route path="horarios" element={<HorariosAdminPage />} />
                 <Route path="negocio" element={<NegocioAdminPage />} />
               </Route>

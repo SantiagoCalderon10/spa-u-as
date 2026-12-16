@@ -2,16 +2,27 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { UsuarioServicio } from '../src/modules/usuarios/usuario.servicio.js';
-import { ValidationError } from '../src/shared/errors/AppError.js';
+import { ConflictError, ValidationError } from '../src/shared/errors/AppError.js';
 
-function crearRepositorioFalso() {
-  const usuarios = [];
+function crearRepositorioFalso(usuariosIniciales = []) {
+  const usuarios = usuariosIniciales.map((usuario, indice) => ({
+    _id: usuario._id ?? `usuario-${indice + 1}`,
+    ...usuario,
+  }));
 
   return {
     usuarios,
 
     async obtenerPorCorreo(correo) {
       return usuarios.find((usuario) => usuario.correo === correo) ?? null;
+    },
+
+    async obtenerUsuarios() {
+      return [...usuarios];
+    },
+
+    async obtenerUsuarioPorId(id) {
+      return usuarios.find((usuario) => String(usuario._id) === String(id)) ?? null;
     },
 
     async crearUsuario(datos) {
@@ -21,16 +32,23 @@ function crearRepositorioFalso() {
     },
 
     async actualizarUsuario(id, cambios) {
-      const indice = usuarios.findIndex((usuario) => usuario._id === id);
+      const indice = usuarios.findIndex((usuario) => String(usuario._id) === String(id));
       if (indice === -1) return null;
       usuarios[indice] = { ...usuarios[indice], ...cambios };
       return usuarios[indice];
     },
+
+    async eliminarUsuario(id) {
+      const indice = usuarios.findIndex((usuario) => String(usuario._id) === String(id));
+      if (indice === -1) return null;
+      const [eliminado] = usuarios.splice(indice, 1);
+      return eliminado;
+    },
   };
 }
 
-function crearServicio() {
-  return new UsuarioServicio(crearRepositorioFalso());
+function crearServicio(opciones = {}) {
+  return new UsuarioServicio(crearRepositorioFalso(opciones.usuarios), opciones.deps);
 }
 
 const REGISTRO_VALIDO = {
@@ -120,6 +138,70 @@ describe('UsuarioServicio: normalización de correo y teléfono', () => {
 
       assert.equal(repositorio.usuarios[0].telefono, 3123456789);
       assert.equal(repositorio.usuarios[0].correo, 'ana@correo.com');
+    });
+  });
+
+  describe('guardas de administración de cuentas', () => {
+    it('no permite eliminar una cuenta vinculada a una profesional', async () => {
+      const servicio = crearServicio({
+        usuarios: [{ _id: 'u1', correo: 'pro@spa.com', rol: 'profesional', activo: true }],
+        deps: {
+          profesionalRepositorio: {
+            obtenerPorUsuario: async (id) => (String(id) === 'u1' ? { _id: 'p1' } : null),
+          },
+        },
+      });
+
+      await assert.rejects(servicio.eliminarUsuario('u1'), ConflictError);
+    });
+
+    it('no permite eliminar una cuenta con historial de clienta', async () => {
+      const servicio = crearServicio({
+        usuarios: [{ _id: 'u2', correo: 'cliente@spa.com', rol: 'cliente', activo: true }],
+        deps: {
+          profesionalRepositorio: { obtenerPorUsuario: async () => null },
+          clienteRepositorio: { obtenerPorUsuario: async (id) => (String(id) === 'u2' ? { _id: 'c1' } : null) },
+        },
+      });
+
+      await assert.rejects(servicio.eliminarUsuario('u2'), ConflictError);
+    });
+
+    it('no permite desactivar o degradar a la última administradora activa', async () => {
+      const servicio = crearServicio({
+        usuarios: [
+          { _id: 'admin1', correo: 'admin@spa.com', rol: 'administrador', activo: true, telefono: 3000000000, nombrecompleto: 'Admin', nombreusuario: 'admin' },
+        ],
+        deps: {
+          profesionalRepositorio: { obtenerPorUsuario: async () => null },
+          clienteRepositorio: { obtenerPorUsuario: async () => null },
+        },
+      });
+
+      await assert.rejects(
+        servicio.actualizarUsuario('admin1', { activo: false }),
+        ConflictError
+      );
+      await assert.rejects(
+        servicio.actualizarUsuario('admin1', { rol: 'cliente' }),
+        ConflictError
+      );
+    });
+
+    it('permite desactivar una administradora si queda otra activa', async () => {
+      const servicio = crearServicio({
+        usuarios: [
+          { _id: 'admin1', correo: 'admin@spa.com', rol: 'administrador', activo: true, telefono: 3000000000, nombrecompleto: 'Admin 1', nombreusuario: 'admin1' },
+          { _id: 'admin2', correo: 'admin2@spa.com', rol: 'administrador', activo: true, telefono: 3000000001, nombrecompleto: 'Admin 2', nombreusuario: 'admin2' },
+        ],
+        deps: {
+          profesionalRepositorio: { obtenerPorUsuario: async () => null },
+          clienteRepositorio: { obtenerPorUsuario: async () => null },
+        },
+      });
+
+      const actualizado = await servicio.actualizarUsuario('admin1', { activo: false });
+      assert.equal(actualizado.activo, false);
     });
   });
 });

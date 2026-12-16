@@ -80,7 +80,10 @@ const servServ = new ServicioServicio(servRepo);
 const servCtrl = new ServicioControlador(servServ);
 
 const usuRepo = new UsuarioRepositorio();
-const usuServ = new UsuarioServicio(usuRepo);
+const usuServ = new UsuarioServicio(usuRepo, {
+  profesionalRepositorio: profRepo,
+  clienteRepositorio: cliRepo,
+});
 const usuCtrl = new UsuarioControlador(usuServ);
 
 const cliServ = new ClienteServicio(cliRepo, usuServ);

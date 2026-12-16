@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getUsuarios } from '../api/usuarioService';
+import {
+  actualizarUsuario,
+  crearUsuario,
+  eliminarUsuario,
+  getUsuarios,
+} from '../api/usuarioService';
 import { mensajeDeError } from '../utils/catalogo';
 
 export function useUsuarios() {
@@ -16,7 +21,7 @@ export function useUsuarios() {
       setUsuarios(Array.isArray(datos) ? datos : []);
     } catch (err) {
       if (signal?.aborted) return;
-      setError(mensajeDeError(err, 'No pudimos cargar las cuentas del personal.'));
+      setError(mensajeDeError(err, 'No pudimos cargar las cuentas.'));
     } finally {
       if (!signal?.aborted) setCargando(false);
     }
@@ -28,5 +33,22 @@ export function useUsuarios() {
     return () => control.abort();
   }, [cargar]);
 
-  return { usuarios, cargando, error, recargar: cargar };
+  const crear = useCallback(async (datos) => {
+    const usuario = await crearUsuario(datos);
+    setUsuarios((previas) => [usuario, ...previas]);
+    return usuario;
+  }, []);
+
+  const actualizar = useCallback(async (id, datos) => {
+    const usuario = await actualizarUsuario(id, datos);
+    setUsuarios((previas) => previas.map((item) => (item._id === id ? usuario : item)));
+    return usuario;
+  }, []);
+
+  const eliminar = useCallback(async (id) => {
+    await eliminarUsuario(id);
+    setUsuarios((previas) => previas.filter((item) => item._id !== id));
+  }, []);
+
+  return { usuarios, cargando, error, recargar: cargar, crear, actualizar, eliminar };
 }

@@ -26,8 +26,10 @@ const LONGITUD_TELEFONO = 10;
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export class UsuarioServicio {
-  constructor(usuarioRepositorio) {
+  constructor(usuarioRepositorio, { profesionalRepositorio = null, clienteRepositorio = null } = {}) {
     this.usuarioRepositorio = usuarioRepositorio;
+    this.profesionalRepositorio = profesionalRepositorio;
+    this.clienteRepositorio = clienteRepositorio;
   }
 
   async crearUsuario(datos = {}) {
@@ -92,6 +94,13 @@ export class UsuarioServicio {
     }
 
     this.#validarRol(cambios.rol);
+
+    const actual = await this.usuarioRepositorio.obtenerUsuarioPorId(id);
+    if (!actual) {
+      throw new NotFoundError(`Usuario con id ${id} no encontrado`);
+    }
+
+    await this.#asegurarActualizacionSegura(actual, cambios);
 
     if (cambios.correo !== undefined) {
       const correo = this.#normalizarCorreo(cambios.correo);
@@ -172,12 +181,90 @@ export class UsuarioServicio {
     return this.#sinHash(actualizado);
   }
 
-  async eliminarUsuario(id) {
+  async eliminarUsuario(id, opciones = {}) {
+    const { forzar = false } = opciones;
+    const usuario = await this.usuarioRepositorio.obtenerUsuarioPorId(id);
+    if (!usuario) {
+      throw new NotFoundError(`Usuario con id ${id} no encontrado`);
+    }
+
+    if (!forzar) {
+      await this.#asegurarSinVinculos(id, usuario.rol);
+    }
+
     const eliminado = await this.usuarioRepositorio.eliminarUsuario(id);
     if (!eliminado) {
       throw new NotFoundError(`Usuario con id ${id} no encontrado`);
     }
     return this.#sinHash(eliminado);
+  }
+
+  async #asegurarActualizacionSegura(actual, cambios) {
+    const idUsuario = actual._id;
+    const rolDestino = cambios.rol ?? actual.rol;
+    const activoDestino = cambios.activo ?? actual.activo;
+
+    if (actual.rol === RolUsuario.PROFESIONAL && rolDestino !== RolUsuario.PROFESIONAL) {
+      const vinculo = await this.#obtenerProfesionalVinculado(idUsuario);
+      if (vinculo) {
+        throw new ConflictError(
+          'Esta cuenta está vinculada a una profesional. Cambiar su rol rompería el acceso al panel profesional.'
+        );
+      }
+    }
+
+    if (actual.rol === RolUsuario.ADMINISTRADOR) {
+      const dejaDeSerAdminActivo =
+        rolDestino !== RolUsuario.ADMINISTRADOR || activoDestino === false;
+      if (dejaDeSerAdminActivo) {
+        await this.#asegurarQuedaOtroAdmin(idUsuario);
+      }
+    }
+  }
+
+  async #obtenerProfesionalVinculado(idUsuario) {
+    if (!this.profesionalRepositorio?.obtenerPorUsuario) return null;
+    return await this.profesionalRepositorio.obtenerPorUsuario(idUsuario);
+  }
+
+  async #asegurarQuedaOtroAdmin(idUsuario) {
+    const usuarios = await this.usuarioRepositorio.obtenerUsuarios();
+    const otrosAdminsActivos = (usuarios || []).filter(
+      (u) =>
+        u.rol === RolUsuario.ADMINISTRADOR &&
+        u.activo !== false &&
+        String(u._id) !== String(idUsuario)
+    );
+    if (otrosAdminsActivos.length === 0) {
+      throw new ConflictError('Debe quedar al menos una cuenta administradora activa.');
+    }
+  }
+
+  /**
+   * Evita borrar cuentas que sostienen otros registros del negocio.
+   * Para operación real es más seguro desactivar la cuenta; la eliminación
+   * queda reservada a cuentas huérfanas.
+   */
+  async #asegurarSinVinculos(idUsuario, rol) {
+    const profesional = await this.#obtenerProfesionalVinculado(idUsuario);
+    if (profesional) {
+      throw new ConflictError(
+        'Esta cuenta está vinculada a un perfil profesional. Desactívala o elimina primero la profesional desde su módulo.'
+      );
+    }
+
+    if (this.clienteRepositorio?.obtenerPorUsuario) {
+      const cliente = await this.clienteRepositorio.obtenerPorUsuario(idUsuario);
+      if (cliente) {
+        throw new ConflictError(
+          'Esta cuenta tiene historial de clienta. Desactívala para conservar las citas y evitar perder trazabilidad.'
+        );
+      }
+    }
+
+    if (rol === RolUsuario.ADMINISTRADOR) {
+      await this.#asegurarQuedaOtroAdmin(idUsuario);
+    }
   }
 
   #seleccionar(datos, camposPermitidos) {
