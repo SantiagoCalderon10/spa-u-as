@@ -170,6 +170,8 @@ export default function CalendarioDiaCitas({
   horarios,
   profesionales,
   cargando = false,
+  textoVacio,
+  enlaceVacio = { to: '/admin/horarios', etiqueta: 'Configurar horarios' },
   onCambiarFecha,
   onGestionar,
 }) {
@@ -397,9 +399,11 @@ export default function CalendarioDiaCitas({
               ? 'Sin horarios configurados para este día'
               : totalCitas === 0
                 ? 'Día libre: no hay citas agendadas'
-                : `${totalCitas} ${totalCitas === 1 ? 'cita agendada' : 'citas agendadas'} · ${
-                    modelo.columnas.length
-                  } ${modelo.columnas.length === 1 ? 'profesional' : 'profesionales'}`}
+                : `${totalCitas} ${totalCitas === 1 ? 'cita agendada' : 'citas agendadas'}${
+                    modelo.columnas.length > 1
+                      ? ` · ${modelo.columnas.length} profesionales`
+                      : ''
+                  }`}
           </p>
         </div>
 
@@ -419,12 +423,16 @@ export default function CalendarioDiaCitas({
         <div className={styles.vacio}>
           <h3 className={styles.vacioTitulo}>No hay agenda para este día</h3>
           <p className={styles.vacioTexto}>
-            Ninguna profesional tiene horario ni citas el {formatearFechaLarga(fecha)}.
-            Configura sus turnos semanales o elige otro día en el calendario.
+            {textoVacio ??
+              `Ninguna profesional tiene horario ni citas el ${formatearFechaLarga(
+                fecha
+              )}. Configura sus turnos semanales o elige otro día en el calendario.`}
           </p>
-          <Link className={styles.vacioBoton} to="/admin/horarios">
-            Configurar horarios
-          </Link>
+          {enlaceVacio && (
+            <Link className={styles.vacioBoton} to={enlaceVacio.to}>
+              {enlaceVacio.etiqueta}
+            </Link>
+          )}
         </div>
       ) : (
         <div className={styles.marco}>

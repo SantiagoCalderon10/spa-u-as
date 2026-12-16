@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import CampoContrasena from '../../components/CampoContrasena';
 import { mensajeDeError } from '../../utils/catalogo';
+import { estiloFotoHero } from '../../utils/imagenes';
 import {
   EJEMPLO_TELEFONO,
   MAX_TELEFONO_FORMATEADO,
@@ -37,8 +39,46 @@ const REGISTRO_INICIAL = {
   confirmar: '',
 };
 
+const BENEFICIOS = [
+  {
+    titulo: 'Reservas más rápidas',
+    descripcion: 'Tus datos quedan guardados para que agendes sin volver a escribirlos.',
+  },
+  {
+    titulo: 'Tus citas en un solo lugar',
+    descripcion: 'Consulta tus próximas citas y revisa tu historial cuando lo necesites.',
+  },
+  {
+    titulo: 'Datos siempre al día',
+    descripcion: 'Actualiza tu nombre, teléfono o correo desde tu perfil en cualquier momento.',
+  },
+];
+
+function IconoCheck() {
+  return (
+    <svg
+      className={styles.beneficioIcono}
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="8.5" stroke="currentColor" strokeWidth="1.2" />
+      <path
+        d="M6.5 10.2 8.9 12.6 13.8 7.6"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function CuentaPage() {
   const { usuario, iniciarSesion, registrar } = useAuth();
+  const { contenido } = useConfiguracion();
   const navegar = useNavigate();
   const ubicacion = useLocation();
 
@@ -186,43 +226,89 @@ export default function CuentaPage() {
     };
   };
 
+  const nombreNegocio = contenido.marca.nombre || 'Three Masters';
+
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <span className={styles.eyebrow}>
-            {esEquipo ? 'Espacio de gestión' : 'Tu espacio'}
-          </span>
-          <h1 className={styles.title}>
-            {esEquipo ? 'Acceso del equipo' : 'Mi cuenta'}
-          </h1>
-          <p className={styles.subtitle}>
-            {esEquipo
-              ? 'Ingresa con tu cuenta de administración o profesional para gestionar la agenda y el catálogo del atelier.'
-              : 'Crea tu cuenta para reservar más rápido, revisar tus citas y mantener tus datos al día. La cuenta es opcional: también puedes reservar sin crearla.'}
-          </p>
-        </header>
+      <section
+        className={styles.visual}
+        style={estiloFotoHero(contenido.imagenes.hero)}
+        aria-label={esEquipo ? 'Acceso del equipo' : 'Beneficios de tu cuenta'}
+      >
+        <div className={styles.visualInner}>
+          <Link to="/" className={styles.marca}>
+            {nombreNegocio}
+          </Link>
 
-        <div className={`${styles.layout} ${esEquipo ? styles.layoutSolo : ''}`}>
-          {!esEquipo && (
-            <aside className={styles.aside} aria-label="Qué puedes hacer con tu cuenta">
-              <h2 className={styles.asideTitle}>Con tu cuenta puedes</h2>
-              <ul className={styles.lista}>
-                <li>Ver y actualizar tus datos de contacto.</li>
-                <li>Consultar tus citas próximas y tu historial.</li>
-                <li>Reservar sin volver a escribir tu información.</li>
+          <div className={styles.visualCopy}>
+            <span className={styles.eyebrow}>
+              {esEquipo ? 'Espacio de gestión' : 'Tu espacio en ' + nombreNegocio}
+            </span>
+            <h1 className={styles.visualTitle}>
+              {esEquipo ? (
+                <>
+                  Acceso del
+                  <br />
+                  equipo
+                </>
+              ) : (
+                <>
+                  Tu belleza,
+                  <br />
+                  a tu ritmo
+                </>
+              )}
+            </h1>
+            <p className={styles.visualLead}>
+              {esEquipo
+                ? 'Ingresa con tu cuenta de administración o profesional para gestionar la agenda y el catálogo del atelier.'
+                : 'Crea tu cuenta y disfruta una experiencia más personal: reserva más rápido, lleva el control de tus citas y mantén tus datos al día.'}
+            </p>
+
+            {!esEquipo && (
+              <ul className={styles.beneficios}>
+                {BENEFICIOS.map((beneficio) => (
+                  <li key={beneficio.titulo} className={styles.beneficio}>
+                    <IconoCheck />
+                    <span className={styles.beneficioTexto}>
+                      <strong className={styles.beneficioTitulo}>{beneficio.titulo}</strong>
+                      <span className={styles.beneficioDescripcion}>{beneficio.descripcion}</span>
+                    </span>
+                  </li>
+                ))}
               </ul>
-              <p className={styles.asideNote}>
-                ¿Solo quieres agendar?{' '}
-                <Link to="/reservar" className={styles.textLink}>
-                  Reserva como invitada
-                </Link>
-                .
-              </p>
-            </aside>
-          )}
+            )}
+          </div>
 
-          <section className={styles.card} aria-labelledby="cuenta-form-title">
+          <p className={styles.visualNota}>
+            {esEquipo
+              ? 'Acceso reservado para el equipo del salón.'
+              : 'La cuenta es opcional: también puedes reservar sin crearla.'}
+          </p>
+        </div>
+      </section>
+
+      <section className={styles.panel} aria-labelledby="cuenta-form-title">
+        <div className={styles.panelInner}>
+          <header className={styles.panelHeader}>
+            <span className={styles.panelEyebrow}>
+              {modo === 'login' ? 'Bienvenida' : 'Registro'}
+            </span>
+            <h2 key={`titulo-${modo}-${esEquipo}`} className={styles.cardTitle} id="cuenta-form-title">
+              {modo === 'login'
+                ? esEquipo
+                  ? 'Inicia sesión'
+                  : 'Bienvenida de nuevo'
+                : 'Crea tu cuenta'}
+            </h2>
+            <p className={styles.panelSubtitle}>
+              {modo === 'login'
+                ? 'Ingresa tus datos para continuar.'
+                : 'Completa tus datos y empieza a disfrutar de los beneficios de tu cuenta.'}
+            </p>
+          </header>
+
+          <div className={styles.card}>
             {!esEquipo && (
               <div className={styles.tabs} role="tablist" aria-label="Entrar o crear cuenta">
                 <button
@@ -245,14 +331,6 @@ export default function CuentaPage() {
                 </button>
               </div>
             )}
-
-            <h2 key={`titulo-${modo}-${esEquipo}`} className={styles.cardTitle} id="cuenta-form-title">
-              {modo === 'login'
-                ? esEquipo
-                  ? 'Inicia sesión'
-                  : 'Bienvenida de nuevo'
-                : 'Crea tu cuenta'}
-            </h2>
 
             {errorGeneral && (
               <p className={styles.errorGeneral} role="alert">
@@ -429,15 +507,25 @@ export default function CuentaPage() {
                 </button>
               </form>
             )}
+          </div>
 
-            <p className={styles.pie}>
-              <Link to="/" className={styles.textLink}>
-                Volver al inicio
+          {!esEquipo && (
+            <p className={styles.alternativa}>
+              ¿Solo quieres agendar?{' '}
+              <Link to="/reservar" className={styles.textLink}>
+                Reserva como invitada
               </Link>
+              .
             </p>
-          </section>
+          )}
+
+          <p className={styles.pie}>
+            <Link to="/" className={styles.textLink}>
+              Volver al inicio
+            </Link>
+          </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

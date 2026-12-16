@@ -39,6 +39,10 @@ function IconoWhatsApp() {
  * Detalle de una cita abierta desde la vista de calendario. Reúne la
  * información que la clienta necesita confirmar y las mismas acciones del
  * menú de la tabla, más el aviso por WhatsApp del ADR-01.
+ *
+ * Cada acción se pinta solo si llega su manejador: la agenda del profesional
+ * reutiliza este detalle pasando únicamente `onCancelar`, que es lo que su rol
+ * tiene permitido.
  */
 export default function DetalleCitaCalendario({
   cita,
@@ -123,24 +127,32 @@ export default function DetalleCitaCalendario({
 
         {confirmada ? (
           <div className={styles.acciones}>
-            <Boton variante="peligroSuave" tamano="sm" onClick={onCancelar} disabled={ocupada}>
-              Cancelar
-            </Boton>
-            <Boton variante="secundario" tamano="sm" onClick={onNoAsistir} disabled={ocupada}>
-              No asistió
-            </Boton>
-            <Boton variante="secundario" tamano="sm" onClick={onReprogramar} disabled={ocupada}>
-              Reprogramar
-            </Boton>
-            <Boton
-              variante="primario"
-              tamano="sm"
-              onClick={onCompletar}
-              cargando={ocupada}
-              disabled={ocupada}
-            >
-              Completar
-            </Boton>
+            {onCancelar && (
+              <Boton variante="peligroSuave" tamano="sm" onClick={onCancelar} disabled={ocupada}>
+                Cancelar
+              </Boton>
+            )}
+            {onNoAsistir && (
+              <Boton variante="secundario" tamano="sm" onClick={onNoAsistir} disabled={ocupada}>
+                No asistió
+              </Boton>
+            )}
+            {onReprogramar && (
+              <Boton variante="secundario" tamano="sm" onClick={onReprogramar} disabled={ocupada}>
+                Reprogramar
+              </Boton>
+            )}
+            {onCompletar && (
+              <Boton
+                variante="primario"
+                tamano="sm"
+                onClick={onCompletar}
+                cargando={ocupada}
+                disabled={ocupada}
+              >
+                Completar
+              </Boton>
+            )}
           </div>
         ) : (
           <p className={styles.nota}>

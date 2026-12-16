@@ -1,116 +1,230 @@
-/* Página pública Mi cuenta: login y registro de clientas.
-   Usa el sistema visual del catálogo (--catalog-*), igual que la reserva. */
+/* Página de cuenta: pantalla partida.
+   Mitad izquierda: imagen hero + mensaje/beneficios.
+   Mitad derecha: formulario de inicio de sesión o registro. */
 
 .page {
-  padding: 4rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  flex: 1 1 auto;
+  /* Ocupa la pantalla visible descontando la barra de navegación. */
+  min-height: calc(100svh - 88px);
   background-color: var(--color-surface-page);
 }
 
-.container {
-  width: min(1040px, 100%);
-  margin: 0 auto;
+/* -------------------------------- Visual -------------------------------- */
+
+.visual {
+  position: relative;
+  display: flex;
+  min-height: 560px;
+  overflow: hidden;
+  background-color: var(--hero-ink);
+  --hero-photo: url('../../assets/hero/hero.jpg');
+  background-image:
+    radial-gradient(60% 50% at 12% 88%, color-mix(in srgb, var(--hero-glow-warm) 42%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg,
+      rgba(20, 10, 15, 0.18) 0%,
+      rgba(20, 10, 15, 0.12) 28%,
+      rgba(20, 10, 15, 0.42) 100%),
+    linear-gradient(90deg,
+      var(--hero-veil-strong) 0%,
+      var(--hero-veil-mid) 34%,
+      var(--hero-veil-soft) 72%,
+      var(--hero-veil-clear) 100%),
+    var(--hero-photo, none),
+    radial-gradient(120% 140% at 82% 18%, var(--hero-glow) 0%, transparent 58%),
+    linear-gradient(118deg,
+      var(--hero-gradient-start) 0%,
+      var(--hero-gradient-mid) 48%,
+      var(--hero-gradient-end) 100%);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.visualInner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 2.5rem;
+  width: 100%;
+  max-width: 680px;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  padding-left: clamp(1.75rem, 5vw, 5rem);
 }
 
-.header {
+.marca {
+  align-self: flex-start;
+  font-family: var(--catalog-font-display);
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--hero-cream);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: #ffffff;
+}
+
+.visualCopy {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  max-width: 720px;
+  gap: 1.25rem;
+  padding: 1rem 0;
 }
 
-.eyebrow {
+.eyebrow,
+.panelEyebrow {
   font-family: var(--catalog-font-label);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--catalog-wine);
 }
 
-.title {
+.eyebrow {
+  color: var(--landing-accent-on-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background-color: var(--landing-accent-on-dark);
+  flex-shrink: 0;
+}
+
+.visualTitle {
   font-family: var(--catalog-font-display);
-  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-size: clamp(2.6rem, 4.8vw, 4.5rem);
   font-weight: 400;
-  line-height: 1.08;
-  color: var(--catalog-ink);
+  line-height: 0.98;
+  color: var(--hero-cream);
+  text-wrap: balance;
 }
 
-.subtitle {
+.visualLead {
+  max-width: 480px;
   font-family: var(--catalog-font-body);
   font-size: 16px;
-  line-height: 1.6;
-  color: var(--catalog-muted);
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--hero-cream) 84%, transparent);
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 2.5rem;
-  align-items: start;
-}
-
-/* Acceso del equipo: sin columna informativa, la tarjeta queda centrada. */
-.layoutSolo {
-  grid-template-columns: minmax(0, 480px);
-  justify-content: center;
-}
-
-/* ------------------------------- Aside ------------------------------- */
-
-.aside {
+.beneficios {
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 2rem;
-  border: 1px solid var(--catalog-border);
-  border-radius: var(--radius-md);
-  background-color: var(--tone-surface-warm);
+  gap: 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  max-width: 500px;
 }
 
-.asideTitle {
-  font-family: var(--catalog-font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-  color: var(--catalog-ink);
+.beneficio {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
 }
 
-.lista {
+.beneficioIcono {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--landing-accent-on-dark);
+}
+
+.beneficioTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.beneficioTitulo {
+  font-family: var(--catalog-font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--hero-cream);
+}
+
+.beneficioDescripcion {
+  font-family: var(--catalog-font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--hero-cream) 72%, transparent);
+}
+
+.visualNota {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--hero-rose-soft) 22%, transparent);
+  font-family: var(--catalog-font-label);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hero-rose-muted);
+}
+
+/* -------------------------------- Panel -------------------------------- */
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 4rem);
+  background-color: var(--color-surface-page);
+  overflow-y: auto;
+}
+
+.panelInner {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panelHeader {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+}
+
+.panelEyebrow {
+  color: var(--catalog-wine);
+}
+
+.cardTitle {
+  font-family: var(--catalog-font-display);
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--catalog-ink);
+  animation: tituloEntra var(--motion-base) var(--ease-out-soft) both;
+}
+
+.panelSubtitle {
   margin: 0;
-  padding-left: 1.1rem;
   font-family: var(--catalog-font-body);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.7;
   color: var(--catalog-muted);
 }
 
-.asideNote {
-  margin: 0;
-  font-family: var(--catalog-font-body);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--catalog-muted);
-}
-
-.textLink {
-  color: var(--catalog-wine);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ------------------------------- Tarjeta ------------------------------- */
+/* ------------------------------- Tarjeta/form ------------------------------- */
 
 .card {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 2rem;
+  padding: clamp(1.35rem, 2.5vw, 2rem);
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-md);
   background-color: #ffffff;
@@ -128,7 +242,7 @@
 
 .tab {
   flex: 1;
-  padding: 0.55rem 0.9rem;
+  padding: 0.65rem 0.9rem;
   border: none;
   border-radius: var(--radius-pill);
   background-color: transparent;
@@ -159,14 +273,6 @@
   box-shadow: var(--shadow-subtle);
 }
 
-.cardTitle {
-  font-family: var(--catalog-font-display);
-  font-size: 1.6rem;
-  font-weight: 400;
-  color: var(--catalog-ink);
-  animation: tituloEntra var(--motion-base) var(--ease-out-soft) both;
-}
-
 .errorGeneral {
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--color-danger);
@@ -177,8 +283,6 @@
   color: var(--color-danger);
   animation: avisoEntra var(--motion-base) var(--ease-out-soft) both;
 }
-
-/* ------------------------------- Formulario ------------------------------- */
 
 .form {
   display: flex;
@@ -210,7 +314,7 @@
 
 .input {
   width: 100%;
-  padding: 0.7rem 0.85rem;
+  padding: 0.72rem 0.85rem;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
   background-color: #ffffff;
@@ -236,16 +340,7 @@
   margin: 0;
   font-family: var(--catalog-font-body);
   font-size: 13px;
-  line-height: 1.55;
-  color: var(--catalog-muted);
-}
-
-.pie {
-  margin: 0;
-  text-align: center;
-  font-family: var(--catalog-font-body);
-  font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--catalog-muted);
 }
 
@@ -260,7 +355,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
+  min-height: 48px;
+  margin-top: 0.25rem;
   padding: 0 1.4rem;
   border: 1px solid var(--catalog-wine);
   border-radius: var(--radius-sm);
@@ -295,6 +391,34 @@
   box-shadow: none;
   cursor: not-allowed;
   transform: none;
+}
+
+.alternativa,
+.pie {
+  margin: 0;
+  font-family: var(--catalog-font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--catalog-muted);
+}
+
+.alternativa {
+  padding-top: 0.25rem;
+}
+
+.pie {
+  font-size: 13px;
+}
+
+.textLink {
+  color: var(--catalog-wine);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.textLink:hover {
+  color: color-mix(in srgb, var(--catalog-wine) 82%, #000);
 }
 
 @keyframes formularioEntra {
@@ -345,39 +469,85 @@
   }
 }
 
-@media (max-width: 860px) {
-  .layout {
-    grid-template-columns: 1fr;
+@media (max-width: 1120px) {
+  .page {
+    grid-template-columns: 1fr 1fr;
   }
 
-  /* El acceso del equipo conserva una tarjeta de lectura cómoda. */
-  .layoutSolo {
-    grid-template-columns: minmax(0, 480px);
-    justify-content: center;
+  .visualInner {
+    padding-left: clamp(1.5rem, 4vw, 3rem);
+  }
+}
+
+@media (max-width: 920px) {
+  .page {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .visual {
+    min-height: auto;
+  }
+
+  .visualInner {
+    max-width: 720px;
+    padding: 2rem 1.5rem 2.25rem;
+    gap: 1.75rem;
+  }
+
+  .visualCopy {
+    padding: 0.5rem 0;
+    gap: 1rem;
+  }
+
+  .visualTitle {
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+  }
+
+  .visualTitle br {
+    display: none;
+  }
+
+  .panel {
+    padding: 2rem 1.5rem calc(3rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panelInner {
+    max-width: 560px;
   }
 }
 
 @media (max-width: 560px) {
-  .page {
-    /* El inset inferior evita que el último campo quede bajo la barra gestual. */
-    padding: 2rem 1rem calc(3rem + env(safe-area-inset-bottom, 0px));
+  .visualInner {
+    padding: 1.5rem 1rem 1.75rem;
   }
 
-  .container {
-    gap: 1.75rem;
+  .visualLead {
+    font-size: 15px;
   }
 
-  .card,
-  .aside {
-    padding: 1.35rem 1.15rem;
+  .beneficios {
+    gap: 0.9rem;
+  }
+
+  .beneficioDescripcion {
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 1.5rem 1rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .card {
+    padding: 1.25rem 1rem;
   }
 
   .cardTitle {
-    font-size: 1.4rem;
+    font-size: 1.85rem;
   }
 
   .tab {
-    min-height: 42px;
+    min-height: 44px;
   }
 
   /* iOS amplía la página al enfocar un campo de menos de 16px. */

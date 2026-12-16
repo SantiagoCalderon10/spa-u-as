@@ -529,3 +529,90 @@ test('FN-24 rechaza cancelar una cita que ya no está confirmada', async () => {
 
   assert.equal(repositorio.citaGuardada, undefined);
 });
+
+test('obtenerDisponibilidad incluye todas las franjas del mismo día en orden cronológico', async () => {
+  const fechaPrueba = '2026-11-10'; // Martes (diaSemana = 2)
+  const diaSemana = Fecha.normalizar(fechaPrueba).getUTCDay();
+
+  const citaRepositorio = {
+    async obtenerCitasConfirmadasPorProfesionalYFechaExacta() {
+      return [
+        crearCita({
+          fecha: Fecha.normalizar(fechaPrueba),
+          horaInicio: '09:00',
+          horaFin: '10:00',
+          idProfesional: 'profesional-1',
+        }),
+      ];
+    },
+  };
+
+  const servicioRepositorio = {
+    async obtenerServicioPorId() {
+      return { _id: 'servicio-1', nombre: 'Manicure', duracion: 60, activo: true };
+    },
+  };
+
+  const horarioRepositorio = {
+    async obtenerPorProfesional() {
+      // Desordenados a propósito (tarde primero, mañana después)
+      return [
+        { diaSemana, horaInicio: '14:00', horaFin: '18:00', idProfesional: 'profesional-1' },
+        { diaSemana, horaInicio: '08:00', horaFin: '12:00', idProfesional: 'profesional-1' },
+        { diaSemana: (diaSemana + 1) % 7, horaInicio: '09:00', horaFin: '13:00', idProfesional: 'profesional-1' },
+      ];
+    },
+  };
+
+  const servicio = new CitaServicio(
+    citaRepositorio,
+    servicioRepositorio,
+    new ClienteServicio(crearClienteRepositorioFalso()),
+    horarioRepositorio
+  );
+
+  const resultado = await servicio.obtenerDisponibilidad({
+    idProfesional: 'profesional-1',
+    idServicio: 'servicio-1',
+    fecha: fechaPrueba,
+  });
+
+  assert.deepEqual(
+    resultado.slots.map((slot) => slot.horaInicio),
+    ['08:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00']
+  );
+  assert.deepEqual(resultado.horarios, [
+    { horaInicio: '08:00', horaFin: '12:00' },
+    { horaInicio: '14:00', horaFin: '18:00' },
+  ]);
+});
+
+test('obtenerDisponibilidad no bloquea el día si la primera franja es corta pero la segunda cubre el servicio', async () => {
+  const fechaPrueba = '2026-11-10';
+  const diaSemana = Fecha.normalizar(fechaPrueba).getUTCDay();
+
+  const servicio = new CitaServicio(
+    { async obtenerCitasConfirmadasPorProfesionalYFechaExacta() { return []; } },
+    { async obtenerServicioPorId() { return { _id: 'servicio-1', duracion: 60, activo: true }; } },
+    new ClienteServicio(crearClienteRepositorioFalso()),
+    {
+      async obtenerPorProfesional() {
+        return [
+          { diaSemana, horaInicio: '08:00', horaFin: '08:30', idProfesional: 'profesional-1' },
+          { diaSemana, horaInicio: '14:00', horaFin: '16:00', idProfesional: 'profesional-1' },
+        ];
+      },
+    }
+  );
+
+  const resultado = await servicio.obtenerDisponibilidad({
+    idProfesional: 'profesional-1',
+    idServicio: 'servicio-1',
+    fecha: fechaPrueba,
+  });
+
+  assert.deepEqual(
+    resultado.slots.map((slot) => slot.horaInicio),
+    ['14:00', '15:00']
+  );
+});

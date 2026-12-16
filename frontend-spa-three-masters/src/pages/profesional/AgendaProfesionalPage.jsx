@@ -1,10 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
+import CalendarioDiaCitas from '../../components/admin/CalendarioDiaCitas';
 import CancelarCitaFormulario from '../../components/admin/CancelarCitaFormulario';
+import DetalleCitaCalendario from '../../components/admin/DetalleCitaCalendario';
 import {
   IconoCalendario,
   IconoCheckCirculo,
+  IconoLista,
   IconoSol,
 } from '../../components/admin/IconosKpi';
 import TextoExpandible from '../../components/TextoExpandible';
@@ -47,6 +50,17 @@ const CLASES_ESTADO = {
   noAsistio: styles.estadoNoAsistio,
   neutro: styles.estadoNeutro,
 };
+
+/* Preferencia de vista de las citas, igual que en el panel administrativo. */
+const CLAVE_VISTA = 'three-masters:agenda-profesional-vista';
+
+function vistaInicial() {
+  try {
+    return window.localStorage.getItem(CLAVE_VISTA) === 'calendario' ? 'calendario' : 'lista';
+  } catch {
+    return 'lista';
+  }
+}
 
 function IconoBuscar() {
   return (
@@ -133,8 +147,19 @@ export default function AgendaProfesionalPage() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('todos');
   const [filtroFecha, setFiltroFecha] = useState('todas');
+  const [vista, setVista] = useState(vistaInicial);
+  const [fechaCalendario, setFechaCalendario] = useState(() => claveDeHoy());
+  const [citaEnFoco, setCitaEnFoco] = useState(null);
   const [cancelando, setCancelando] = useState(null);
   const [aviso, setAviso] = useState(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CLAVE_VISTA, vista);
+    } catch {
+      // Sin almacenamiento la preferencia solo dura la sesión actual.
+    }
+  }, [vista]);
 
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
@@ -211,6 +236,24 @@ export default function AgendaProfesionalPage() {
       .sort((a, b) => a.clave.localeCompare(b.clave));
   }, [filtrados, hoy]);
 
+  /*
+   * En la vista de calendario el día lo elige la navegación, así que se filtran
+   * las citas de esa fecha conservando la búsqueda y el estado elegidos.
+   */
+  const citasCalendario = useMemo(() => {
+    const termino = busqueda.trim().toLowerCase();
+
+    return citas.filter((cita) => {
+      if (claveFechaDeCita(cita) !== fechaCalendario) return false;
+      if (termino && !textoBuscableDeCita(cita).includes(termino)) return false;
+      if (filtroEstado !== 'todos' && cita.estado !== filtroEstado) return false;
+      return true;
+    });
+  }, [citas, busqueda, filtroEstado, fechaCalendario]);
+
+  /* Una sola columna: la agenda de la profesional que tiene la sesión. */
+  const profesionalesCalendario = useMemo(() => (perfil ? [perfil] : []), [perfil]);
+
   const hayFiltros =
     busqueda.trim() !== '' || filtroEstado !== 'todos' || filtroFecha !== 'todas';
 
@@ -238,6 +281,13 @@ export default function AgendaProfesionalPage() {
     });
   };
 
+  /* El detalle se cierra antes de abrir el formulario: los diálogos no se apilan. */
+  const cancelarDesdeDetalle = () => {
+    const cita = citaEnFoco;
+    setCitaEnFoco(null);
+    if (cita) setCancelando(cita);
+  };
+
   const nombrePerfil = perfil?.idUsuario?.nombrecompleto;
   const hayError = errorPerfil || errorHorarios || errorCitas;
 
@@ -253,10 +303,37 @@ export default function AgendaProfesionalPage() {
           </p>
         </div>
 
-        <Boton variante="secundario" onClick={recargarTodo} cargando={cargandoPerfil}>
-          <IconoReloj />
-          Actualizar
-        </Boton>
+        <div className={styles.accionesCabecera}>
+          <div className={styles.vistaSelector} role="group" aria-label="Cómo ver mis citas">
+            <button
+              type="button"
+              className={`${styles.vistaBoton} ${
+                vista === 'lista' ? styles.vistaBotonActiva : ''
+              }`}
+              onClick={() => setVista('lista')}
+              aria-pressed={vista === 'lista'}
+            >
+              <IconoLista />
+              Lista
+            </button>
+            <button
+              type="button"
+              className={`${styles.vistaBoton} ${
+                vista === 'calendario' ? styles.vistaBotonActiva : ''
+              }`}
+              onClick={() => setVista('calendario')}
+              aria-pressed={vista === 'calendario'}
+            >
+              <IconoCalendario />
+              Calendario
+            </button>
+          </div>
+
+          <Boton variante="secundario" onClick={recargarTodo} cargando={cargandoPerfil}>
+            <IconoReloj />
+            Actualizar
+          </Boton>
+        </div>
       </header>
 
       <dl className={page.resumen} aria-label="Resumen de mi agenda">
@@ -415,43 +492,61 @@ export default function AgendaProfesionalPage() {
             </span>
           </div>
 
-          <div className={styles.selector}>
-            <select
-              className={styles.select}
-              value={filtroFecha}
-              onChange={(evento) => setFiltroFecha(evento.target.value)}
-              aria-label="Filtrar por fecha"
-            >
-              {FILTROS_FECHA_CITA.map((filtro) => (
-                <option key={filtro.valor} value={filtro.valor}>
-                  {filtro.etiqueta}
-                </option>
-              ))}
-            </select>
-            <span className={styles.iconoSelector} aria-hidden="true">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+          {vista === 'lista' && (
+            <div className={styles.selector}>
+              <select
+                className={styles.select}
+                value={filtroFecha}
+                onChange={(evento) => setFiltroFecha(evento.target.value)}
+                aria-label="Filtrar por fecha"
               >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </span>
-          </div>
+                {FILTROS_FECHA_CITA.map((filtro) => (
+                  <option key={filtro.valor} value={filtro.valor}>
+                    {filtro.etiqueta}
+                  </option>
+                ))}
+              </select>
+              <span className={styles.iconoSelector} aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+            </div>
+          )}
 
-          <p className={styles.resultado} aria-live="polite">
-            {hayFiltros
-              ? `${filtrados.length} de ${total} citas`
-              : `${total} ${total === 1 ? 'cita' : 'citas'}`}
-          </p>
+          {vista === 'lista' && (
+            <p className={styles.resultado} aria-live="polite">
+              {hayFiltros
+                ? `${filtrados.length} de ${total} citas`
+                : `${total} ${total === 1 ? 'cita' : 'citas'}`}
+            </p>
+          )}
         </div>
 
-        {errorCitas ? null : cargandoCitas ? (
+        {errorCitas ? null : vista === 'calendario' ? (
+          <CalendarioDiaCitas
+            fecha={fechaCalendario}
+            citas={citasCalendario}
+            horarios={horarios}
+            profesionales={profesionalesCalendario}
+            cargando={cargandoCitas || cargandoPerfil || cargandoHorarios}
+            onCambiarFecha={setFechaCalendario}
+            onGestionar={setCitaEnFoco}
+            textoVacio={`No tienes turno ni citas el ${formatearFechaLarga(
+              fechaCalendario
+            )}. Elige otro día en el calendario o pídele a administración que revise tus franjas semanales.`}
+            enlaceVacio={null}
+          />
+        ) : cargandoCitas ? (
           <>
             <p className={page.srOnly} role="status">
               Cargando citas…
@@ -579,6 +674,14 @@ export default function AgendaProfesionalPage() {
           </div>
         )}
       </section>
+
+      {citaEnFoco && (
+        <DetalleCitaCalendario
+          cita={citaEnFoco}
+          onCerrar={() => setCitaEnFoco(null)}
+          onCancelar={cancelarDesdeDetalle}
+        />
+      )}
 
       {cancelando && (
         <CancelarCitaFormulario

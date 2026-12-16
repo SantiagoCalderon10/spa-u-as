@@ -197,9 +197,11 @@ export class CitaServicio {
         const diaSemana = fechaNormalizada.getUTCDay();
 
         const horarios = await this.horarioRepositorio.obtenerPorProfesional(idProfesional);
-        const horarioEncontrado = (horarios || []).find((horario) => Number(horario.diaSemana) === Number(diaSemana));
+        const horariosEncontrados = (horarios || []).filter(
+            (horario) => Number(horario.diaSemana) === Number(diaSemana)
+        );
 
-        if (!horarioEncontrado) {
+        if (horariosEncontrados.length === 0) {
             return {
                 fecha: fechaClave,
                 idProfesional,
@@ -210,25 +212,41 @@ export class CitaServicio {
             };
         }
 
-        const horarioDelDia = Object.assign(
-            new Horario(),
-            horarioEncontrado.toObject ? horarioEncontrado.toObject() : horarioEncontrado
+        const horariosDelDia = horariosEncontrados.map((horario) =>
+            Object.assign(
+                new Horario(),
+                horario.toObject ? horario.toObject() : horario
+            )
         );
 
-        if (!Hora.esValida(horarioDelDia.horaInicio) || !Hora.esValida(horarioDelDia.horaFin)) {
-            throw new ValidationError("El horario del profesional tiene horas inválidas");
+        for (const horarioDelDia of horariosDelDia) {
+            if (!Hora.esValida(horarioDelDia.horaInicio) || !Hora.esValida(horarioDelDia.horaFin)) {
+                throw new ValidationError("El horario del profesional tiene horas inválidas");
+            }
         }
 
-        if (horarioDelDia.duracionMinutos < duracionServicio) {
+        horariosDelDia.sort(
+            (a, b) => Hora.aMinutos(a.horaInicio) - Hora.aMinutos(b.horaInicio)
+        );
+
+        const horariosConCapacidad = horariosDelDia.filter(
+            (horarioDelDia) => horarioDelDia.duracionMinutos >= duracionServicio
+        );
+
+        if (horariosConCapacidad.length === 0) {
             return {
                 fecha: fechaClave,
                 idProfesional,
                 idServicio,
                 duracionMinutos: duracionServicio,
                 horario: {
-                    horaInicio: horarioDelDia.horaInicio,
-                    horaFin: horarioDelDia.horaFin,
+                    horaInicio: horariosDelDia[0].horaInicio,
+                    horaFin: horariosDelDia[horariosDelDia.length - 1].horaFin,
                 },
+                horarios: horariosDelDia.map((horario) => ({
+                    horaInicio: horario.horaInicio,
+                    horaFin: horario.horaFin,
+                })),
                 slots: [],
                 mensaje: "La jornada laboral no es suficiente para cubrir la duración de este servicio",
             };
@@ -239,51 +257,55 @@ export class CitaServicio {
             fechaNormalizada
         );
 
-        const intervalos = 60;
-        const inicioMinutos = Hora.aMinutos(horarioDelDia.horaInicio);
-        const finMinutos = Hora.aMinutos(horarioDelDia.horaFin);
-        const slots = [];
-
-        for (let cursor = inicioMinutos; cursor + duracionServicio <= finMinutos; cursor += intervalos) {
-            const horaInicioSlot = Hora.aTexto(cursor);
-            const horaFinSlot = Hora.aTexto(cursor + duracionServicio);
-
-            if (!horarioDelDia.cubre(horaInicioSlot, horaFinSlot)) {
-                continue;
-            }
-
-            const citaCandidata = Object.assign(new Cita(), {
-                fecha: fechaNormalizada,
-                horaInicio: horaInicioSlot,
-                horaFin: horaFinSlot,
-                idProfesional,
+        const citasComparables = (citasConfirmadas || []).map((existente) => {
+            const citaExistente = existente.toObject ? existente.toObject() : existente;
+            return Object.assign(new Cita(), {
+                fecha: citaExistente.fecha,
+                horaInicio: citaExistente.horaInicio,
+                horaFin: citaExistente.horaFin,
+                idProfesional: citaExistente.idProfesional || idProfesional,
             });
+        });
 
-            const solapado = (citasConfirmadas || []).some((existente) => {
-                const citaExistente = existente.toObject ? existente.toObject() : existente;
-                const candidataComparable = {
+        const intervalos = 60;
+        const slots = [];
+        const horasAgregadas = new Set();
+
+        for (const horarioDelDia of horariosConCapacidad) {
+            const inicioMinutos = Hora.aMinutos(horarioDelDia.horaInicio);
+            const finMinutos = Hora.aMinutos(horarioDelDia.horaFin);
+
+            for (let cursor = inicioMinutos; cursor + duracionServicio <= finMinutos; cursor += intervalos) {
+                const horaInicioSlot = Hora.aTexto(cursor);
+                const horaFinSlot = Hora.aTexto(cursor + duracionServicio);
+
+                if (horasAgregadas.has(horaInicioSlot)) {
+                    continue;
+                }
+
+                if (!horarioDelDia.cubre(horaInicioSlot, horaFinSlot)) {
+                    continue;
+                }
+
+                const citaCandidata = Object.assign(new Cita(), {
                     fecha: fechaNormalizada,
                     horaInicio: horaInicioSlot,
                     horaFin: horaFinSlot,
                     idProfesional,
-                };
-                const existenteComparable = {
-                    fecha: citaExistente.fecha,
-                    horaInicio: citaExistente.horaInicio,
-                    horaFin: citaExistente.horaFin,
-                    idProfesional: citaExistente.idProfesional || idProfesional,
-                };
-                const a = Object.assign(new Cita(), candidataComparable);
-                const b = Object.assign(new Cita(), existenteComparable);
-                return a.seSolapaCon(b);
-            });
-
-            if (!solapado) {
-                slots.push({
-                    horaInicio: horaInicioSlot,
-                    horaFin: horaFinSlot,
-                    disponible: true,
                 });
+
+                const solapado = citasComparables.some((existente) =>
+                    citaCandidata.seSolapaCon(existente)
+                );
+
+                if (!solapado) {
+                    horasAgregadas.add(horaInicioSlot);
+                    slots.push({
+                        horaInicio: horaInicioSlot,
+                        horaFin: horaFinSlot,
+                        disponible: true,
+                    });
+                }
             }
         }
 
@@ -293,9 +315,13 @@ export class CitaServicio {
             idServicio,
             duracionMinutos: duracionServicio,
             horario: {
-                horaInicio: horarioDelDia.horaInicio,
-                horaFin: horarioDelDia.horaFin,
+                horaInicio: horariosDelDia[0].horaInicio,
+                horaFin: horariosDelDia[horariosDelDia.length - 1].horaFin,
             },
+            horarios: horariosDelDia.map((horario) => ({
+                horaInicio: horario.horaInicio,
+                horaFin: horario.horaFin,
+            })),
             slots,
         };
     }

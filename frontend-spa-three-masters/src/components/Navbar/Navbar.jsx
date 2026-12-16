@@ -104,9 +104,7 @@ export default function Navbar({ enLanding = true }) {
           aria-label={`${nombreMarca} · inicio`}
           onClick={cerrarMenu}
         >
-          <span className={styles.brandMark} aria-hidden="true">
-            <span className={styles.brandMonogram}>{inicialesDe(nombreMarca)}</span>
-          </span>
+         
           <span className={styles.brandText}>
             {primeraPalabra}
             {restoNombre && (
