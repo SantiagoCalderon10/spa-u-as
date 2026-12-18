@@ -357,7 +357,6 @@ export default function CitasAdminPage() {
       tipo: 'exito',
       mensaje: `La cita de ${nombreClienteDeCita(cita)} quedó reprogramada para el ${cuando}.`,
     });
-    setReprogramando(null);
   };
 
   const guardarCancelacion = async (motivo) => {

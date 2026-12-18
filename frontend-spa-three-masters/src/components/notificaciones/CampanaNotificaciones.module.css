@@ -325,11 +325,11 @@
 @media (max-width: 640px) {
   .panel {
     position: fixed;
-    top: calc(72px + env(safe-area-inset-top, 0px));
+    top: calc(var(--campana-panel-top, 72px) + env(safe-area-inset-top, 0px));
     left: 1rem;
     right: 1rem;
     width: auto;
-    max-height: calc(100dvh - 96px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - var(--campana-panel-top, 72px) - 24px - env(safe-area-inset-top, 0px));
   }
 
   .accion,

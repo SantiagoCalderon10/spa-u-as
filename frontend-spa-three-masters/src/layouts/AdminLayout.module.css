@@ -409,6 +409,7 @@
     min-height: 64px;
     padding: 0 20px;
     background-color: var(--admin-surface);
+    --campana-panel-top: 196px;
   }
 
   .sitioEnlaceTopbar,

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { obtenerDisponibilidad } from '../../api/citaService';
+import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { mensajeDeError } from '../../utils/catalogo';
 import {
   claveDeHoy,
@@ -10,8 +11,15 @@ import {
   nombreProfesionalDeCita,
   nombreServicioDeCita,
   resumenHorarioCita,
+  telefonoClienteDeCita,
 } from '../../utils/citas';
-import { filtrarSlotsFuturos, formatearFechaCita, formatearHora } from '../../utils/reserva';
+import {
+  enlaceWhatsApp,
+  filtrarSlotsFuturos,
+  formatearFechaCita,
+  formatearHora,
+  mensajeCitaReprogramada,
+} from '../../utils/reserva';
 import Boton from './Boton';
 import Campo from './Campo';
 import Dialogo from './Dialogo';
@@ -20,6 +28,7 @@ import styles from './Formulario.module.css';
 export default function ReprogramarCitaFormulario({ cita, onGuardar, onCerrar }) {
   const idFecha = useId();
   const idHora = useId();
+  const { contenido } = useConfiguracion();
 
   const [fecha, setFecha] = useState(() => claveFechaDeCita(cita));
   const [horaInicio, setHoraInicio] = useState('');
@@ -30,6 +39,11 @@ export default function ReprogramarCitaFormulario({ cita, onGuardar, onCerrar })
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const [reprogramada, setReprogramada] = useState(false);
+  const [enlace, setEnlace] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [nuevaFecha, setNuevaFecha] = useState('');
+  const [nuevaHora, setNuevaHora] = useState('');
 
   const idProfesional = idProfesionalDeCita(cita);
   const idServicio = idServicioDeCita(cita);
@@ -79,12 +93,74 @@ export default function ReprogramarCitaFormulario({ cita, onGuardar, onCerrar })
     setGuardando(true);
     try {
       await onGuardar({ nuevaFecha: fecha, nuevaHoraInicio: horaInicio });
+
+      const numero = telefonoClienteDeCita(cita);
+      const mensaje = mensajeCitaReprogramada({
+        nombre: nombreClienteDeCita(cita),
+        servicio: nombreServicioDeCita(cita),
+        profesional: nombreProfesionalDeCita(cita),
+        fecha,
+        hora: horaInicio,
+        anterior: `${formatearFechaCita(cita.fecha)} · ${resumenHorarioCita(cita)}`,
+        negocio: contenido.marca.nombre,
+      });
+
+      setTelefono(numero);
+      setEnlace(enlaceWhatsApp(numero, mensaje));
+      setNuevaFecha(fecha);
+      setNuevaHora(horaInicio);
+      setReprogramada(true);
     } catch (err) {
       setErrorGeneral(mensajeDeError(err, 'No pudimos reprogramar la cita.'));
     } finally {
       setGuardando(false);
     }
   };
+
+  if (reprogramada) {
+    return (
+      <Dialogo
+        titulo="Cita reprogramada"
+        descripcion="La clienta verá el nuevo horario desde su enlace."
+        onCerrar={onCerrar}
+        ancho="sm"
+      >
+        <div className={styles.formulario}>
+          <div className={styles.cuenta}>
+            <p className={styles.cuentaNombre}>{nombreClienteDeCita(cita)}</p>
+            <p className={styles.cuentaDetalle}>
+              {nombreServicioDeCita(cita)} · {formatearFechaCita(nuevaFecha)} · {formatearHora(nuevaHora)}
+            </p>
+            <p className={styles.cuentaNota}>
+              Antes: {formatearFechaCita(cita.fecha)} · {resumenHorarioCita(cita)}
+            </p>
+          </div>
+
+          <p className={styles.cuentaNota}>
+            Para que no dependa de abrir su enlace, avísale por WhatsApp con el mensaje ya redactado.
+          </p>
+
+          {!telefono && (
+            <p className={styles.errorGeneral} role="status">
+              La clienta no tiene un teléfono registrado. Compártele el nuevo horario por otro medio.
+            </p>
+          )}
+
+          <div className={styles.acciones}>
+            <Boton onClick={onCerrar}>Cerrar</Boton>
+            {telefono && (
+              <Boton
+                variante="primario"
+                onClick={() => window.open(enlace, '_blank', 'noopener')}
+              >
+                Avisar por WhatsApp
+              </Boton>
+            )}
+          </div>
+        </div>
+      </Dialogo>
+    );
+  }
 
   return (
     <Dialogo
