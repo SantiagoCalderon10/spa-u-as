@@ -9,6 +9,11 @@ export class UsuarioRepositorio {
     return await UsuarioModel.find().select('-contrasenaHash');
   }
 
+  /** Cuentas habilitadas de un rol; se usa para los avisos internos. */
+  async obtenerActivosPorRol(rol) {
+    return await UsuarioModel.find({ rol, activo: true }).select('-contrasenaHash');
+  }
+
   async obtenerUsuarioPorId(id) {
     return await UsuarioModel.findById(id).select('-contrasenaHash');
   }
@@ -26,6 +31,15 @@ export class UsuarioRepositorio {
       new: true,
       runValidators: true,
     }).select('-contrasenaHash');
+  }
+
+  /** Cambio de contraseña con marca de tiempo para invalidar sesiones previas. */
+  async actualizarContrasena(id, contrasenaHash, fechaCambio = new Date()) {
+    return await UsuarioModel.findByIdAndUpdate(
+      id,
+      { contrasenaHash, passwordChangedAt: fechaCambio },
+      { new: true, runValidators: true }
+    ).select('-contrasenaHash');
   }
 
   async eliminarUsuario(id) {

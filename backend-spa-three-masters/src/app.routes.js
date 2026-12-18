@@ -63,6 +63,19 @@ import { NegocioServicio } from "./modules/negocio/negocio.servicio.js";
 import { NegocioControlador } from "./modules/negocio/negocio.controlador.js";
 import { crearNegocioRoutes } from "./modules/negocio/negocio.routes.js";
 
+// Avisos internos de citas (centro de notificaciones)
+import { NotificacionRepositorio } from "./modules/notificaciones/notificacion.repositorio.js";
+import { NotificacionServicio } from "./modules/notificaciones/notificacion.servicio.js";
+import { NotificacionControlador } from "./modules/notificaciones/notificacion.controlador.js";
+import { crearNotificacionRoutes } from "./modules/notificaciones/notificacion.routes.js";
+
+// Recuperación de contraseña (correo con token de un solo uso)
+import { RecuperacionRepositorio } from "./modules/recuperacion/recuperacion.repositorio.js";
+import { RecuperacionServicio } from "./modules/recuperacion/recuperacion.servicio.js";
+import { RecuperacionControlador } from "./modules/recuperacion/recuperacion.controlador.js";
+import { crearRecuperacionRoutes } from "./modules/recuperacion/recuperacion.routes.js";
+import { crearAdaptadorCorreo } from "./modules/recuperacion/correo.adaptador.js";
+
 const appRouter = Router();
 
 // Repositorios compartidos
@@ -89,7 +102,15 @@ const usuCtrl = new UsuarioControlador(usuServ);
 const cliServ = new ClienteServicio(cliRepo, usuServ);
 const cliCtrl = new ClienteControlador(cliServ);
 
-const citaServ = new CitaServicio(citaRepo, servRepo, cliServ, horRepo, profRepo);
+const notRepo = new NotificacionRepositorio();
+const notServ = new NotificacionServicio(notRepo, {
+  usuarioRepositorio: usuRepo,
+  profesionalRepositorio: profRepo,
+  clienteRepositorio: cliRepo,
+});
+const notCtrl = new NotificacionControlador(notServ);
+
+const citaServ = new CitaServicio(citaRepo, servRepo, cliServ, horRepo, profRepo, notServ);
 const citaCtrl = new CitaControlador(citaServ);
 
 const catRepo = new CategoriaRepositorio();
@@ -100,6 +121,7 @@ const profServ = new ProfesionalServicio(profRepo, {
   citaRepositorio: citaRepo,
   horarioRepositorio: horRepo,
   usuarioServicio: usuServ,
+  notificacionServicio: notServ,
 });
 const profCtrl = new ProfesionalControlador(profServ);
 
@@ -118,8 +140,23 @@ const authServ = new AuthServicio(usuServ, {
 const authCtrl = new AuthControlador(authServ);
 const guardia = crearGuardia(authServ);
 
+// Recuperación de contraseña por correo (token opaco de un solo uso)
+const recuperacionRepo = new RecuperacionRepositorio();
+const correoAdaptador = crearAdaptadorCorreo(config.correo);
+const recuperacionServ = new RecuperacionServicio(usuServ, recuperacionRepo, correoAdaptador, {
+  frontendUrl: config.frontendUrl,
+  expiracionMinutos: config.recuperacion.expiracionMinutos,
+  maximoPorHora: config.recuperacion.maximoPorHora,
+  nombreNegocio: async () => {
+    const negocio = await negServ.obtenerNegocio();
+    return negocio?.identidad?.nombre || "Three Masters";
+  },
+});
+const recuperacionCtrl = new RecuperacionControlador(recuperacionServ);
+
 // Montaje de módulos bajo /api
 appRouter.use("/auth", crearAuthRoutes(authCtrl, guardia));
+appRouter.use("/auth", crearRecuperacionRoutes(recuperacionCtrl));
 appRouter.use("/horarios", crearHorarioRoutes(horCtrl, guardia));
 appRouter.use("/servicios", crearServicioRoutes(servCtrl, guardia));
 appRouter.use("/clientes", crearClienteRoutes(cliCtrl, guardia));
@@ -128,6 +165,7 @@ appRouter.use("/categorias", crearCategoriaRoutes(catCtrl, guardia));
 appRouter.use("/usuarios", crearUsuarioRoutes(usuCtrl, guardia));
 appRouter.use("/profesionales", crearProfesionalRoutes(profCtrl, guardia));
 appRouter.use("/negocio", crearNegocioRoutes(negCtrl, guardia));
+appRouter.use("/notificaciones", crearNotificacionRoutes(notCtrl, guardia));
 appRouter.use("/chatbot", crearChatbotRoutes(chatCtrl));
 appRouter.use("/uploads", crearUploadRoutes(guardia));
 

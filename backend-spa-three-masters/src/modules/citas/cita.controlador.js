@@ -90,6 +90,38 @@ export class CitaControlador {
         }
     }
 
+    async completarMiCita(req, res, next) {
+        try {
+            const { id } = req.params;
+            const citaCompletada = await this.citaServicio.completarCitaDeProfesional(
+                id,
+                req.usuario?._id
+            );
+            return res.status(200).json({
+                mensaje: "Cita completada exitosamente",
+                cita: citaCompletada
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async marcarMiCitaNoAsistida(req, res, next) {
+        try {
+            const { id } = req.params;
+            const citaActualizada = await this.citaServicio.marcarNoAsistidaDeProfesional(
+                id,
+                req.usuario?._id
+            );
+            return res.status(200).json({
+                mensaje: "Cita marcada como no asistida",
+                cita: citaActualizada
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     // --- Panel de la clienta ---
 
     async obtenerMisCitasCliente(req, res, next) {

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import InstalarApp from '../components/InstalarApp/InstalarApp';
+import CampanaNotificaciones from '../components/notificaciones/CampanaNotificaciones';
 import PageTransition from '../components/PageTransition/PageTransition';
 import { useAuth } from '../context/AuthContext';
 import { useConfiguracion } from '../context/ConfiguracionContext';
@@ -361,6 +362,7 @@ export default function AdminLayout() {
               Ver sitio público
               <IconoFlecha />
             </Link>
+            <CampanaNotificaciones />
             <span className={styles.separador} aria-hidden="true" />
             <span className={styles.avatar} aria-hidden="true">
               {inicialesDe(nombre)}

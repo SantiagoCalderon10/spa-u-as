@@ -38,11 +38,11 @@ function IconoWhatsApp() {
 /**
  * Detalle de una cita abierta desde la vista de calendario. Reúne la
  * información que la clienta necesita confirmar y las mismas acciones del
- * menú de la tabla, más el aviso por WhatsApp del ADR-01.
+ * menú de la tabla, más el aviso por WhatsApp asistido.
  *
  * Cada acción se pinta solo si llega su manejador: la agenda del profesional
- * reutiliza este detalle pasando únicamente `onCancelar`, que es lo que su rol
- * tiene permitido.
+ * reutiliza este detalle con cancelar, completar y no asistir, pero sin
+ * reprogramar, que queda reservada a administración.
  */
 export default function DetalleCitaCalendario({
   cita,

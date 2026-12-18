@@ -62,8 +62,8 @@ export default function CancelarCitaFormulario({ cita, onGuardar, onCerrar }) {
       setTelefono(numero);
       setEnlace(enlaceWhatsApp(numero, mensaje));
       setCancelada(true);
-    } catch (err) {
-      setErrorGeneral(mensajeDeError(err, 'No pudimos cancelar la cita.'));
+    } catch (error) {
+      setErrorGeneral(mensajeDeError(error, 'No pudimos cancelar la cita.'));
     } finally {
       setGuardando(false);
     }

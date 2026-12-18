@@ -88,6 +88,7 @@ export default function CuentaPage() {
   const [registro, setRegistro] = useState(REGISTRO_INICIAL);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState('');
+  const [aviso, setAviso] = useState(() => ubicacion.state?.mensajeRecuperacion || '');
   const [enviando, setEnviando] = useState(false);
 
   const solicitado = ubicacion.state?.desde?.pathname ?? '';
@@ -113,6 +114,7 @@ export default function CuentaPage() {
     setModo(nuevo);
     setErrores({});
     setErrorGeneral('');
+    setAviso('');
   };
 
   const validarLogin = () => {
@@ -332,6 +334,12 @@ export default function CuentaPage() {
               </div>
             )}
 
+            {aviso && !errorGeneral && (
+              <p className={styles.avisoExito} role="status" aria-live="polite">
+                {aviso}
+              </p>
+            )}
+
             {errorGeneral && (
               <p className={styles.errorGeneral} role="alert">
                 {errorGeneral}
@@ -389,6 +397,11 @@ export default function CuentaPage() {
                       {errores.contrasena}
                     </span>
                   )}
+                  <p className={styles.accionSecundaria}>
+                    <Link to="/recuperar" className={styles.textLink}>
+                      ¿Olvidaste tu contraseña?
+                    </Link>
+                  </p>
                 </div>
 
                 <button className={styles.primary} type="submit" disabled={enviando}>

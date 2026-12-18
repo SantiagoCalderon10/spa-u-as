@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import Confirmacion from '../../components/admin/Confirmacion';
+import MenuAccionesUsuario from '../../components/admin/MenuAccionesUsuario';
 import UsuarioFormulario from '../../components/admin/UsuarioFormulario';
 import { useAuth } from '../../context/AuthContext';
 import { useUsuarios } from '../../hooks/useUsuarios';
@@ -353,30 +354,17 @@ export default function UsuariosAdminPage() {
                           {activo ? 'Activa' : 'Inactiva'}
                         </span>
                       </td>
-                      <td data-label="Acciones" className={styles.colAcciones}>
+                      <td data-label="Acciones" className={styles.celdaAcciones}>
                         <div className={styles.acciones}>
-                          <Boton tamano="sm" variante="secundario" onClick={() => abrirEditar(usuario)}>
-                            Editar
-                          </Boton>
-                          <Boton
-                            tamano="sm"
-                            variante="fantasma"
-                            onClick={() => alternarEstado(usuario)}
-                            cargando={ocupada}
-                            disabled={ocupada || (propia && activo)}
-                            title={propia && activo ? 'No puedes desactivar tu propia sesión.' : undefined}
-                          >
-                            {activo ? 'Desactivar' : 'Activar'}
-                          </Boton>
-                          <Boton
-                            tamano="sm"
-                            variante="peligroSuave"
-                            onClick={() => setPorEliminar(usuario)}
-                            disabled={ocupada || propia}
-                            title={propia ? 'No puedes eliminar tu propia cuenta.' : undefined}
-                          >
-                            Eliminar
-                          </Boton>
+                          <MenuAccionesUsuario
+                            nombre={nombreUsuario(usuario)}
+                            activo={activo}
+                            ocupada={ocupada}
+                            propia={propia}
+                            onEditar={() => abrirEditar(usuario)}
+                            onAlternarEstado={() => alternarEstado(usuario)}
+                            onEliminar={() => setPorEliminar(usuario)}
+                          />
                         </div>
                       </td>
                     </tr>

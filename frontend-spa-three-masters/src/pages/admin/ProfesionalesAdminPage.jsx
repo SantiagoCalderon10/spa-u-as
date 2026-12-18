@@ -24,39 +24,62 @@ import { mensajeDeError } from '../../utils/catalogo';
 import page from './AdminPage.module.css';
 import styles from './ProfesionalesAdmin.module.css';
 
-function Avatar({ profesional }) {
+function FotoProfesional({ profesional }) {
   const [fallo, setFallo] = useState(false);
   const nombre = nombreDeProfesional(profesional);
 
   if (!profesional.urlFoto || fallo) {
     return (
-      <span className={styles.avatar} aria-hidden="true">
-        {inicialesDe(nombre)}
-      </span>
+      <div className={styles.fotoRespaldo} aria-hidden="true">
+        <span className={styles.iniciales}>{inicialesDe(nombre)}</span>
+      </div>
     );
   }
 
   return (
-    <span className={styles.avatar}>
-      <img src={profesional.urlFoto} alt="" loading="lazy" onError={() => setFallo(true)} />
-    </span>
+    <img
+      className={styles.foto}
+      src={profesional.urlFoto}
+      alt={`Foto de ${nombre}`}
+      loading="lazy"
+      onError={() => setFallo(true)}
+    />
   );
 }
 
-function EsqueletoLista() {
+function IconoLapiz() {
   return (
-    <div className={styles.esqueletoLista}>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function EsqueletoTarjetas() {
+  return (
+    <div className={styles.tarjetas}>
       <p className={page.srOnly} role="status">
         Cargando profesionales…
       </p>
       {Array.from({ length: 3 }).map((_, indice) => (
-        <div className={styles.esqueletoFila} key={indice} aria-hidden="true">
-          <span className={`${page.esqueleto} ${styles.esqueletoAvatar}`} />
-          <span className={`${page.esqueleto} ${styles.esqueletoNombre}`} />
-          <span className={`${page.esqueleto} ${styles.esqueletoChips}`} />
-          <span className={`${page.esqueleto} ${styles.esqueletoExperiencia}`} />
-          <span className={`${page.esqueleto} ${styles.esqueletoFranjas}`} />
-          <span className={`${page.esqueleto} ${styles.esqueletoAcciones}`} />
+        <div className={styles.tarjeta} key={indice} aria-hidden="true">
+          <div className={`${page.esqueleto} ${styles.esqueletoFoto}`} />
+          <div className={styles.tarjetaCuerpo}>
+            <span className={`${page.esqueleto} ${styles.esqueletoNombre}`} />
+            <span className={`${page.esqueleto} ${styles.esqueletoCorreo}`} />
+            <span className={`${page.esqueleto} ${styles.esqueletoChips}`} />
+          </div>
         </div>
       ))}
     </div>
@@ -224,7 +247,7 @@ export default function ProfesionalesAdminPage() {
         <div className={page.tituloBloque}>
           <h1 className={page.titulo}>Las manos de {contenido.marca.nombre}</h1>
           <p className={page.intro}>
-            Gestioma tu equipo y sus especialidades.
+            Gestiona tu equipo y sus especialidades.
           </p>
         </div>
 
@@ -364,7 +387,7 @@ export default function ProfesionalesAdminPage() {
       </div>
 
       {error ? null : cargando ? (
-        <EsqueletoLista />
+        <EsqueletoTarjetas />
       ) : profesionales.length === 0 ? (
         <div className={page.vacio}>
           <h2 className={page.vacioTitulo}>Todavía no hay profesionales</h2>
@@ -389,26 +412,30 @@ export default function ProfesionalesAdminPage() {
           </div>
         </div>
       ) : (
-        <>
-          <div className={styles.cabeceraLista} aria-hidden="true">
-            <span />
-            <span>Profesional</span>
-            <span>Especialidades</span>
-            <span>Experiencia</span>
-            <span>Horarios</span>
-            <span className={styles.cabeceraAcciones}>Acciones</span>
-          </div>
+        <ul className={styles.tarjetas}>
+          {filtrados.map((profesional) => {
+            const nombre = nombreDeProfesional(profesional);
+            const especialidades = profesional.especialidades ?? [];
+            const franjas = franjasPorProfesional.get(profesional._id) ?? 0;
+            const eliminandoEsta = cargandoResumen === profesional._id;
+            const eliminandoOtra = cargandoResumen !== null && !eliminandoEsta;
 
-          <ul className={styles.lista}>
-            {filtrados.map((profesional) => {
-              const nombre = nombreDeProfesional(profesional);
-              const especialidades = profesional.especialidades ?? [];
-              const franjas = franjasPorProfesional.get(profesional._id) ?? 0;
+            return (
+              <li className={styles.tarjeta} key={profesional._id}>
+                <div className={styles.fotoContenedor}>
+                  <FotoProfesional profesional={profesional} />
+                  <button
+                    type="button"
+                    className={styles.botonEditar}
+                    onClick={() => abrirEditar(profesional)}
+                    aria-label={`Editar a ${nombre}`}
+                    title="Editar profesional"
+                  >
+                    <IconoLapiz />
+                  </button>
+                </div>
 
-              return (
-                <li className={styles.fila} key={profesional._id}>
-                  <Avatar profesional={profesional} />
-
+                <div className={styles.tarjetaCuerpo}>
                   <div className={styles.identidad}>
                     <h2 className={styles.nombre}>{nombre}</h2>
                     <p className={styles.correo}>
@@ -437,43 +464,37 @@ export default function ProfesionalesAdminPage() {
                     )}
                   </div>
 
-                  <div className={`${styles.meta} ${styles.experiencia}`}>
-                    {profesional.anioExperiencia > 0
-                      ? `${profesional.anioExperiencia} ${
-                          profesional.anioExperiencia === 1 ? 'año' : 'años'
-                        }`
-                      : 'Sin dato'}
-                  </div>
-
-                  <div className={`${styles.meta} ${styles.franjas}`}>
-                    {franjas === 0
-                      ? 'Sin horarios'
-                      : `${franjas} ${franjas === 1 ? 'franja' : 'franjas'}`}
+                  <div className={styles.metaFila}>
+                    <span className={styles.meta}>
+                      {profesional.anioExperiencia > 0
+                        ? `${profesional.anioExperiencia} ${
+                            profesional.anioExperiencia === 1 ? 'año' : 'años'
+                          } de experiencia`
+                        : 'Experiencia sin registrar'}
+                    </span>
+                    <span className={styles.meta}>
+                      {franjas === 0
+                        ? 'Sin horarios'
+                        : `${franjas} ${franjas === 1 ? 'franja' : 'franjas'}`}
+                    </span>
                   </div>
 
                   <div className={styles.acciones}>
                     <Boton
                       tamano="sm"
-                      variante="fantasma"
-                      onClick={() => abrirEditar(profesional)}
-                    >
-                      Editar
-                    </Boton>
-                    <Boton
-                      tamano="sm"
                       variante="peligroSuave"
                       onClick={() => pedirEliminar(profesional)}
-                      cargando={cargandoResumen === profesional._id}
-                      disabled={cargandoResumen !== null && cargandoResumen !== profesional._id}
+                      cargando={eliminandoEsta}
+                      disabled={eliminandoOtra}
                     >
                       Eliminar
                     </Boton>
                   </div>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {formulario && (

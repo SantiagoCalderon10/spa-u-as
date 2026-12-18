@@ -124,6 +124,7 @@ export class UsuarioServicio {
     if (cambios.contrasena !== undefined) {
       this.#validarContrasena(cambios.contrasena);
       cambios.contrasenaHash = await bcrypt.hash(cambios.contrasena, 10);
+      cambios.passwordChangedAt = new Date();
       delete cambios.contrasena;
     }
 
@@ -174,6 +175,32 @@ export class UsuarioServicio {
     }
 
     const actualizado = await this.usuarioRepositorio.actualizarUsuario(id, cambios);
+    if (!actualizado) {
+      throw new NotFoundError(`Usuario con id ${id} no encontrado`);
+    }
+
+    return this.#sinHash(actualizado);
+  }
+
+  /**
+   * Cambio de contraseña para la recuperación por correo. Pasa por las mismas
+   * reglas de longitud que el resto del sistema y deja la marca que invalida
+   * los tokens emitidos antes del cambio.
+   */
+  async cambiarContrasena(id, contrasena, { fechaCambio = new Date() } = {}) {
+    this.#validarContrasena(contrasena);
+
+    const usuario = await this.usuarioRepositorio.obtenerUsuarioPorId(id);
+    if (!usuario) {
+      throw new NotFoundError(`Usuario con id ${id} no encontrado`);
+    }
+
+    const contrasenaHash = await bcrypt.hash(String(contrasena), 10);
+    const actualizado = await this.usuarioRepositorio.actualizarContrasena(
+      id,
+      contrasenaHash,
+      fechaCambio
+    );
     if (!actualizado) {
       throw new NotFoundError(`Usuario con id ${id} no encontrado`);
     }

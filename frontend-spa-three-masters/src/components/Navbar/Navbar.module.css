@@ -445,3 +445,16 @@
     height: 40px;
   }
 }
+
+/* La campana acompaña a la cuenta en la navbar pública. */
+.notificacionesSlot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .notificacionesSlot {
+    margin-left: 0.15rem;
+  }
+}

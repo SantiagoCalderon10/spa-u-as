@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import CalendarioDiaCitas from '../../components/admin/CalendarioDiaCitas';
+import CalendarioFiltroCitas from '../../components/admin/CalendarioFiltroCitas';
 import CancelarCitaFormulario from '../../components/admin/CancelarCitaFormulario';
+import Confirmacion from '../../components/admin/Confirmacion';
 import DetalleCitaCalendario from '../../components/admin/DetalleCitaCalendario';
 import {
   IconoCalendario,
   IconoCheckCirculo,
-  IconoLista,
   IconoSol,
 } from '../../components/admin/IconosKpi';
+import MenuAccionesCita from '../../components/admin/MenuAccionesCita';
 import TextoExpandible from '../../components/TextoExpandible';
 import { useCitasProfesional } from '../../hooks/useCitasProfesional';
 import { useHorarios } from '../../hooks/useHorarios';
@@ -22,7 +25,7 @@ import {
   formatearFranja,
   inicialesDe,
 } from '../../utils/agenda';
-import { formatearPrecio } from '../../utils/catalogo';
+import { formatearPrecio, mensajeDeError } from '../../utils/catalogo';
 import {
   claveDeHoy,
   claveDentroDe,
@@ -33,22 +36,28 @@ import {
   FILTROS_ESTADO_CITA,
   FILTROS_FECHA_CITA,
   nombreClienteDeCita,
+  nombreProfesionalDeCita,
   nombreServicioDeCita,
   precioServicioDeCita,
   resumenHorarioCita,
   telefonoClienteDeCita,
   textoBuscableDeCita,
 } from '../../utils/citas';
-import { etiquetaEstado, formatearFechaLarga, formatearHora } from '../../utils/reserva';
+import {
+  etiquetaEstado,
+  formatearFechaCita,
+  formatearFechaLarga,
+} from '../../utils/reserva';
 import page from '../admin/AdminPage.module.css';
+import tabla from '../admin/CitasAdmin.module.css';
 import styles from './AgendaProfesional.module.css';
 
 const CLASES_ESTADO = {
-  confirmada: styles.estadoConfirmada,
-  cancelada: styles.estadoCancelada,
-  completada: styles.estadoCompletada,
-  noAsistio: styles.estadoNoAsistio,
-  neutro: styles.estadoNeutro,
+  confirmada: tabla.estadoConfirmada,
+  cancelada: tabla.estadoCancelada,
+  completada: tabla.estadoCompletada,
+  noAsistio: tabla.estadoNoAsistio,
+  neutro: tabla.estadoNeutro,
 };
 
 /* Preferencia de vista de las citas, igual que en el panel administrativo. */
@@ -56,16 +65,59 @@ const CLAVE_VISTA = 'three-masters:agenda-profesional-vista';
 
 function vistaInicial() {
   try {
-    return window.localStorage.getItem(CLAVE_VISTA) === 'calendario' ? 'calendario' : 'lista';
+    const guardada = window.localStorage.getItem(CLAVE_VISTA);
+    if (guardada === 'tabla' || guardada === 'lista') return 'tabla';
+    if (guardada === 'calendario') return 'calendario';
   } catch {
-    return 'lista';
+    // Almacenamiento bloqueado: la tabla sigue siendo el punto de entrada.
   }
+
+  // Tabla primero: la lista aparece enseguida junto al calendario lateral.
+  return 'tabla';
+}
+
+function IconoVistaTabla() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function IconoVistaCalendario() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" />
+      <path d="M8 13.5h2.5M13.5 13.5H16M8 17h2.5M13.5 17H16" />
+    </svg>
+  );
 }
 
 function IconoBuscar() {
   return (
     <svg
-      className={styles.iconoBusqueda}
+      className={tabla.iconoBusqueda}
       width="16"
       height="16"
       viewBox="0 0 24 24"
@@ -110,13 +162,35 @@ function EsqueletoHorario() {
   );
 }
 
-function EsqueletoCitas() {
+function EsqueletoTabla() {
   return (
-    <div className={styles.esqueletoCitas} aria-hidden="true">
-      {Array.from({ length: 3 }).map((_, indice) => (
-        <span className={`${page.esqueleto} ${styles.esqueletoCita}`} key={indice} />
+    <>
+      {Array.from({ length: 4 }).map((_, indice) => (
+        <tr className={tabla.filaEsqueleto} key={indice} aria-hidden="true">
+          <td>
+            <span className={tabla.esqueletoTextos}>
+              <span className={`${page.esqueleto} ${tabla.esqueletoNombre}`} />
+              <span className={`${page.esqueleto} ${tabla.esqueletoCorto}`} />
+            </span>
+          </td>
+          <td>
+            <span className={`${page.esqueleto} ${tabla.esqueletoNombre}`} />
+          </td>
+          <td>
+            <span className={`${page.esqueleto} ${tabla.esqueletoCorto}`} />
+          </td>
+          <td>
+            <span className={`${page.esqueleto} ${tabla.esqueletoNombre}`} />
+          </td>
+          <td>
+            <span className={`${page.esqueleto} ${tabla.esqueletoEstado}`} />
+          </td>
+          <td>
+            <span className={`${page.esqueleto} ${tabla.esqueletoAcciones}`} />
+          </td>
+        </tr>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -142,15 +216,25 @@ export default function AgendaProfesionalPage() {
     error: errorCitas,
     recargar: recargarCitas,
     cancelar,
+    completar,
+    marcarNoAsistio,
   } = useCitasProfesional();
 
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('todos');
   const [filtroFecha, setFiltroFecha] = useState('todas');
   const [vista, setVista] = useState(vistaInicial);
-  const [fechaCalendario, setFechaCalendario] = useState(() => claveDeHoy());
+  const [parametros, setParametros] = useSearchParams();
+  const fechaSolicitada = parametros.get('fecha');
+  const citaSolicitada = parametros.get('cita');
+  // Un día elegido sirve a la tabla como filtro y al calendario como fecha visible.
+  const [fechaSeleccionada, setFechaSeleccionada] = useState(() =>
+    /^\d{4}-\d{2}-\d{2}$/.test(fechaSolicitada ?? '') ? fechaSolicitada : ''
+  );
   const [citaEnFoco, setCitaEnFoco] = useState(null);
   const [cancelando, setCancelando] = useState(null);
+  const [porNoAsistir, setPorNoAsistir] = useState(null);
+  const [accion, setAccion] = useState(null);
   const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
@@ -160,6 +244,21 @@ export default function AgendaProfesionalPage() {
       // Sin almacenamiento la preferencia solo dura la sesión actual.
     }
   }, [vista]);
+
+  // Los avisos enlazan con `?cita=…` y, cuando viene fecha, con `?fecha=…`.
+  // Se consume solo `cita`: dejarla en la URL volvería a abrir el diálogo al cerrarlo.
+  useEffect(() => {
+    if (!citaSolicitada || cargandoCitas) return;
+    const encontrada = citas.find((cita) => String(cita._id) === citaSolicitada);
+    if (!encontrada) return;
+    setCitaEnFoco(encontrada);
+    setFiltroFecha('todas');
+    setFechaSeleccionada(claveFechaDeCita(encontrada));
+
+    const restantes = new URLSearchParams(parametros);
+    restantes.delete('cita');
+    setParametros(restantes, { replace: true });
+  }, [citaSolicitada, citas, cargandoCitas, parametros, setParametros]);
 
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
@@ -190,77 +289,86 @@ export default function AgendaProfesionalPage() {
     }));
   }, [horarios]);
 
+  const fechaCalendario = fechaSeleccionada || hoy;
+
+  const conteoPorDia = useMemo(() => {
+    const mapa = new Map();
+    citas.forEach((cita) => {
+      const clave = claveFechaDeCita(cita);
+      if (!clave) return;
+      mapa.set(clave, (mapa.get(clave) ?? 0) + 1);
+    });
+    return mapa;
+  }, [citas]);
+
   const filtrados = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
     const hoyClave = claveDeHoy();
     const limiteSemana = claveDentroDe(7);
 
-    return citas
-      .filter((cita) => {
-        if (termino && !textoBuscableDeCita(cita).includes(termino)) return false;
-        if (filtroEstado !== 'todos' && cita.estado !== filtroEstado) return false;
+    const lista = citas.filter((cita) => {
+      if (termino && !textoBuscableDeCita(cita).includes(termino)) return false;
+      if (filtroEstado !== 'todos' && cita.estado !== filtroEstado) return false;
 
-        if (filtroFecha === 'proximas' && !esCitaFutura(cita, hoyClave)) return false;
-        if (filtroFecha === 'hoy' && !esCitaDeHoy(cita, hoyClave)) return false;
-        if (filtroFecha === 'semana' && !esCitaDeLosProximosDias(cita, hoyClave, limiteSemana)) {
-          return false;
-        }
+      if (fechaSeleccionada && claveFechaDeCita(cita) !== fechaSeleccionada) return false;
 
-        return true;
-      })
-      .sort((a, b) => {
-        const claveA = `${claveFechaDeCita(a)}T${a.horaInicio || '00:00'}`;
-        const claveB = `${claveFechaDeCita(b)}T${b.horaInicio || '00:00'}`;
-        return claveA.localeCompare(claveB);
-      });
-  }, [citas, busqueda, filtroEstado, filtroFecha]);
+      if (filtroFecha === 'proximas' && !esCitaFutura(cita, hoyClave)) return false;
+      if (filtroFecha === 'hoy' && !esCitaDeHoy(cita, hoyClave)) return false;
+      if (filtroFecha === 'semana' && !esCitaDeLosProximosDias(cita, hoyClave, limiteSemana)) {
+        return false;
+      }
 
-  const grupos = useMemo(() => {
-    const mapa = new Map();
-
-    filtrados.forEach((cita) => {
-      const clave = claveFechaDeCita(cita);
-      if (!mapa.has(clave)) mapa.set(clave, []);
-      mapa.get(clave).push(cita);
+      return true;
     });
 
-    return [...mapa.entries()]
-      .map(([clave, lista]) => ({
-        clave,
-        fecha: formatearFechaLarga(clave),
-        esHoy: clave === hoy,
-        citas: [...lista].sort((a, b) =>
-          String(a.horaInicio || '').localeCompare(String(b.horaInicio || ''))
-        ),
-      }))
-      .sort((a, b) => a.clave.localeCompare(b.clave));
-  }, [filtrados, hoy]);
+    // Misma lectura cronológica que en el panel administrativo.
+    return lista.sort((a, b) => {
+      const claveA = `${claveFechaDeCita(a)}T${a.horaInicio || '00:00'}`;
+      const claveB = `${claveFechaDeCita(b)}T${b.horaInicio || '00:00'}`;
+      return claveA.localeCompare(claveB);
+    });
+  }, [citas, busqueda, filtroEstado, filtroFecha, fechaSeleccionada]);
 
-  /*
-   * En la vista de calendario el día lo elige la navegación, así que se filtran
-   * las citas de esa fecha conservando la búsqueda y el estado elegidos.
-   */
+  /* Citas del día visible, con la búsqueda y el estado que ya están elegidos. */
   const citasCalendario = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
-    return citas.filter((cita) => {
-      if (claveFechaDeCita(cita) !== fechaCalendario) return false;
-      if (termino && !textoBuscableDeCita(cita).includes(termino)) return false;
-      if (filtroEstado !== 'todos' && cita.estado !== filtroEstado) return false;
-      return true;
-    });
-  }, [citas, busqueda, filtroEstado, fechaCalendario]);
+    return citas
+      .filter((cita) => claveFechaDeCita(cita) === fechaCalendario)
+      .filter((cita) => filtroEstado === 'todos' || cita.estado === filtroEstado)
+      .filter((cita) => !termino || textoBuscableDeCita(cita).includes(termino))
+      .sort((a, b) => (a.horaInicio || '00:00').localeCompare(b.horaInicio || '00:00'));
+  }, [citas, fechaCalendario, filtroEstado, busqueda]);
 
   /* Una sola columna: la agenda de la profesional que tiene la sesión. */
   const profesionalesCalendario = useMemo(() => (perfil ? [perfil] : []), [perfil]);
 
   const hayFiltros =
-    busqueda.trim() !== '' || filtroEstado !== 'todos' || filtroFecha !== 'todas';
+    busqueda.trim() !== '' ||
+    filtroEstado !== 'todos' ||
+    filtroFecha !== 'todas' ||
+    fechaSeleccionada !== '';
 
   const limpiarFiltros = () => {
     setBusqueda('');
     setFiltroEstado('todos');
     setFiltroFecha('todas');
+    setFechaSeleccionada('');
+  };
+
+  /** En tabla el día conmuta el filtro; en calendario es la fecha visible. */
+  const alternarFecha = (clave) => {
+    setFiltroFecha('todas');
+    setFechaSeleccionada((actual) => {
+      if (vista === 'calendario') return clave;
+      return actual === clave ? '' : clave;
+    });
+  };
+
+  /** Los dos controles de fecha no se contradicen entre sí. */
+  const cambiarFiltroFecha = (valor) => {
+    setFiltroFecha(valor);
+    if (valor !== 'todas') setFechaSeleccionada('');
   };
 
   const recargarTodo = useCallback(() => {
@@ -288,6 +396,60 @@ export default function AgendaProfesionalPage() {
     if (cita) setCancelando(cita);
   };
 
+  const ejecutar = useCallback(async (cita, tipo, operacion, mensaje) => {
+    setAccion({ id: cita._id, tipo });
+    let exito = false;
+
+    try {
+      await operacion();
+      setAviso({ tipo: 'exito', mensaje });
+      exito = true;
+    } catch (error) {
+      setAviso({
+        tipo: 'error',
+        mensaje: mensajeDeError(error, 'No pudimos actualizar la cita.'),
+      });
+    } finally {
+      setAccion(null);
+    }
+
+    return exito;
+  }, []);
+
+  const completarCita = (cita) => {
+    ejecutar(
+      cita,
+      'completar',
+      () => completar(cita._id),
+      `La cita de ${nombreClienteDeCita(cita)} quedó marcada como completada.`
+    );
+  };
+
+  const completarDesdeDetalle = () => {
+    const cita = citaEnFoco;
+    setCitaEnFoco(null);
+    if (cita) completarCita(cita);
+  };
+
+  const noAsistioDesdeDetalle = () => {
+    const cita = citaEnFoco;
+    setCitaEnFoco(null);
+    if (cita) setPorNoAsistir(cita);
+  };
+
+  const guardarNoAsistio = async () => {
+    if (!porNoAsistir) return;
+    const cita = porNoAsistir;
+
+    const exito = await ejecutar(
+      cita,
+      'noAsistio',
+      () => marcarNoAsistio(cita._id),
+      `La cita de ${nombreClienteDeCita(cita)} quedó marcada como no asistida.`
+    );
+    if (exito) setPorNoAsistir(null);
+  };
+
   const nombrePerfil = perfil?.idUsuario?.nombrecompleto;
   const hayError = errorPerfil || errorHorarios || errorCitas;
 
@@ -298,38 +460,45 @@ export default function AgendaProfesionalPage() {
           <h1 className={page.titulo}>MI AGENDA</h1>
           <p className={page.intro}>
             {nombrePerfil
-              ? `Hola, ${nombrePerfil}. Consulta tu horario semanal y las citas que tienes asignadas.`
-              : 'Consulta tu horario semanal y las citas que tienes asignadas.'}
+              ? `Hola, ${nombrePerfil}. Consulta tu horario semanal y las citas asignadas a tu agenda.`
+              : 'Consulta tu horario semanal y las citas asignadas a tu agenda.'}
           </p>
         </div>
 
-        <div className={styles.accionesCabecera}>
-          <div className={styles.vistaSelector} role="group" aria-label="Cómo ver mis citas">
+        <div className={tabla.accionesCabecera}>
+          <div className={tabla.vistaSelector} role="group" aria-label="Cómo ver mis citas">
             <button
               type="button"
-              className={`${styles.vistaBoton} ${
-                vista === 'lista' ? styles.vistaBotonActiva : ''
+              className={`${tabla.vistaBoton} ${
+                vista === 'tabla' ? tabla.vistaBotonActiva : ''
               }`}
-              onClick={() => setVista('lista')}
-              aria-pressed={vista === 'lista'}
+              onClick={() => setVista('tabla')}
+              aria-pressed={vista === 'tabla'}
             >
-              <IconoLista />
-              Lista
+              <IconoVistaTabla />
+              Tabla
             </button>
             <button
               type="button"
-              className={`${styles.vistaBoton} ${
-                vista === 'calendario' ? styles.vistaBotonActiva : ''
+              className={`${tabla.vistaBoton} ${
+                vista === 'calendario' ? tabla.vistaBotonActiva : ''
               }`}
-              onClick={() => setVista('calendario')}
+              onClick={() => {
+                setFiltroFecha('todas');
+                setVista('calendario');
+              }}
               aria-pressed={vista === 'calendario'}
             >
-              <IconoCalendario />
+              <IconoVistaCalendario />
               Calendario
             </button>
           </div>
 
-          <Boton variante="secundario" onClick={recargarTodo} cargando={cargandoPerfil}>
+          <Boton
+            variante="secundario"
+            onClick={recargarTodo}
+            cargando={cargandoPerfil || cargandoHorarios || cargandoCitas}
+          >
             <IconoReloj />
             Actualizar
           </Boton>
@@ -436,26 +605,24 @@ export default function AgendaProfesionalPage() {
         )}
       </section>
 
-      <section className={styles.panel} aria-label="Mis citas">
-        <header className={styles.panelCabecera}>
-          <div>
-            <h2 className={styles.panelTitulo}>Mis citas</h2>
-            <p className={styles.panelTexto}>
-              Solo ves las citas asignadas a tu agenda. Puedes cancelar una cita confirmada
-              dejando el motivo.
-            </p>
-          </div>
-          <span className={styles.panelMeta}>
-            {total} {total === 1 ? 'cita' : 'citas'}
-          </span>
-        </header>
+      <section
+        className={`${tabla.panel} ${tabla.panelAgenda}`}
+        aria-label="Mis citas"
+      >
+        <aside className={tabla.columnaCalendario} aria-label="Calendario de mis citas">
+          <CalendarioFiltroCitas
+            valor={vista === 'calendario' ? fechaCalendario : fechaSeleccionada}
+            onElegir={alternarFecha}
+            conteoPorDia={conteoPorDia}
+          />
+        </aside>
 
-        <div className={styles.herramientas}>
-          <div className={styles.busqueda}>
+        <div className={tabla.herramientas}>
+          <div className={tabla.busqueda}>
             <IconoBuscar />
             <input
               type="search"
-              className={styles.entradaBusqueda}
+              className={tabla.entradaBusqueda}
               placeholder="Buscar por clienta, teléfono o servicio"
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
@@ -463,9 +630,9 @@ export default function AgendaProfesionalPage() {
             />
           </div>
 
-          <div className={styles.selector}>
+          <div className={tabla.selector}>
             <select
-              className={styles.select}
+              className={tabla.select}
               value={filtroEstado}
               onChange={(evento) => setFiltroEstado(evento.target.value)}
               aria-label="Filtrar por estado"
@@ -476,7 +643,7 @@ export default function AgendaProfesionalPage() {
                 </option>
               ))}
             </select>
-            <span className={styles.iconoSelector} aria-hidden="true">
+            <span className={tabla.iconoSelector} aria-hidden="true">
               <svg
                 width="14"
                 height="14"
@@ -492,12 +659,12 @@ export default function AgendaProfesionalPage() {
             </span>
           </div>
 
-          {vista === 'lista' && (
-            <div className={styles.selector}>
+          {vista === 'tabla' && (
+            <div className={tabla.selector}>
               <select
-                className={styles.select}
+                className={tabla.select}
                 value={filtroFecha}
-                onChange={(evento) => setFiltroFecha(evento.target.value)}
+                onChange={(evento) => cambiarFiltroFecha(evento.target.value)}
                 aria-label="Filtrar por fecha"
               >
                 {FILTROS_FECHA_CITA.map((filtro) => (
@@ -506,7 +673,7 @@ export default function AgendaProfesionalPage() {
                   </option>
                 ))}
               </select>
-              <span className={styles.iconoSelector} aria-hidden="true">
+              <span className={tabla.iconoSelector} aria-hidden="true">
                 <svg
                   width="14"
                   height="14"
@@ -523,8 +690,24 @@ export default function AgendaProfesionalPage() {
             </div>
           )}
 
-          {vista === 'lista' && (
-            <p className={styles.resultado} aria-live="polite">
+          {vista === 'tabla' && fechaSeleccionada && (
+            <span className={tabla.etiquetaFiltroFecha}>
+              <IconoCalendario />
+              {formatearFechaLarga(fechaSeleccionada)}
+              <button
+                type="button"
+                className={tabla.etiquetaFiltroFechaBoton}
+                onClick={() => setFechaSeleccionada('')}
+                aria-label={`Quitar el filtro del ${formatearFechaLarga(fechaSeleccionada)}`}
+                title="Quitar filtro de fecha"
+              >
+                ×
+              </button>
+            </span>
+          )}
+
+          {vista === 'tabla' && (
+            <p className={tabla.resultado} aria-live="polite">
               {hayFiltros
                 ? `${filtrados.length} de ${total} citas`
                 : `${total} ${total === 1 ? 'cita' : 'citas'}`}
@@ -539,7 +722,7 @@ export default function AgendaProfesionalPage() {
             horarios={horarios}
             profesionales={profesionalesCalendario}
             cargando={cargandoCitas || cargandoPerfil || cargandoHorarios}
-            onCambiarFecha={setFechaCalendario}
+            onCambiarFecha={alternarFecha}
             onGestionar={setCitaEnFoco}
             textoVacio={`No tienes turno ni citas el ${formatearFechaLarga(
               fechaCalendario
@@ -551,126 +734,161 @@ export default function AgendaProfesionalPage() {
             <p className={page.srOnly} role="status">
               Cargando citas…
             </p>
-            <EsqueletoCitas />
+            <div className={tabla.tablaEnvoltura}>
+              <table className={tabla.tabla}>
+                <thead>
+                  <tr>
+                    <th scope="col">Cita</th>
+                    <th scope="col">Clienta</th>
+                    <th scope="col">Servicio</th>
+                    <th scope="col">Profesional</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" className={tabla.colAcciones}>
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <EsqueletoTabla />
+                </tbody>
+              </table>
+            </div>
           </>
         ) : total === 0 ? (
-          <div className={styles.vacioPanel}>
+          <div className={tabla.vacioPanel}>
             <div className={page.vacio}>
               <h2 className={page.vacioTitulo}>Todavía no tienes citas</h2>
               <p className={page.vacioTexto}>
-                Cuando una clienta agende contigo, su cita aparecerá aquí agrupada por día.
+                Cuando una clienta agende contigo, su cita aparecerá aquí para que puedas
+                gestionarla.
               </p>
             </div>
           </div>
-        ) : grupos.length === 0 ? (
-          <div className={styles.vacioPanel}>
+        ) : filtrados.length === 0 ? (
+          <div className={tabla.vacioPanel}>
             <div className={`${page.vacio} ${page.vacioCompacto}`}>
-              <h2 className={page.vacioTitulo}>Ninguna cita coincide</h2>
+              <h2 className={page.vacioTitulo}>
+                {fechaSeleccionada ? 'Sin citas ese día' : 'Ninguna cita coincide'}
+              </h2>
               <p className={page.vacioTexto}>
-                Prueba con otro término o quita los filtros para ver todas tus citas.
+                {fechaSeleccionada
+                  ? `No tienes citas agendadas el ${formatearFechaLarga(
+                      fechaSeleccionada
+                    )}. Elige otro día en el calendario o vuelve a tu agenda completa.`
+                  : 'Prueba con otro término o quita los filtros para ver tu agenda completa.'}
               </p>
               <div className={page.vacioAcciones}>
-                <Boton onClick={limpiarFiltros}>Limpiar filtros</Boton>
+                <Boton onClick={limpiarFiltros}>
+                  {fechaSeleccionada ? 'Ver toda mi agenda' : 'Limpiar filtros'}
+                </Boton>
               </div>
             </div>
           </div>
         ) : (
-          <div className={styles.grupos}>
-            {grupos.map((grupo, indice) => (
-              <section
-                className={styles.grupo}
-                key={grupo.clave}
-                style={{ '--grupo-index': indice }}
-              >
-                <header className={styles.grupoCabecera}>
-                  <h3 className={styles.grupoFecha}>{grupo.fecha}</h3>
-                  {grupo.esHoy && <span className={styles.hoyBadge}>Hoy</span>}
-                  <span className={styles.grupoConteo}>
-                    {grupo.citas.length} {grupo.citas.length === 1 ? 'cita' : 'citas'}
-                  </span>
-                </header>
+          <div className={tabla.tablaEnvoltura}>
+            <table className={tabla.tabla}>
+              <caption className={page.srOnly}>Citas asignadas a mi agenda</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Cita</th>
+                  <th scope="col">Clienta</th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Profesional</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" className={tabla.colAcciones}>
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtrados.map((cita) => {
+                  const estado = etiquetaEstado(cita.estado);
+                  const claseEstado = CLASES_ESTADO[estado.tono] ?? tabla.estadoNeutro;
+                  const nombre = nombreClienteDeCita(cita);
+                  const telefono = telefonoClienteDeCita(cita);
+                  const confirmada = cita.estado === 'confirmada';
+                  const ocupada = accion?.id === cita._id;
 
-                <ul className={styles.listaCitas}>
-                  {grupo.citas.map((cita) => {
-                    const estado = etiquetaEstado(cita.estado);
-                    const claseEstado = CLASES_ESTADO[estado.tono] ?? styles.estadoNeutro;
-                    const nombre = nombreClienteDeCita(cita);
-                    const telefono = telefonoClienteDeCita(cita);
-                    const confirmada = cita.estado === 'confirmada';
+                  return (
+                    <tr className={tabla.fila} key={cita._id}>
+                      <th scope="row" className={tabla.celdaCita}>
+                        <span className={tabla.fecha}>{formatearFechaCita(cita.fecha)}</span>
+                        <span className={tabla.hora}>{resumenHorarioCita(cita)}</span>
+                      </th>
 
-                    return (
-                      <li className={styles.cita} key={cita._id}>
-                        <div className={styles.citaHora}>
-                          <span className={styles.horaInicio}>
-                            {formatearHora(cita.horaInicio)}
-                          </span>
-                          <span className={styles.horaFin}>
-                            hasta {formatearHora(cita.horaFin)}
-                          </span>
-                        </div>
-
-                        <div className={styles.citaPersona}>
-                          <span className={styles.avatar} aria-hidden="true">
+                      <td data-etiqueta="Clienta">
+                        <div className={tabla.persona}>
+                          <span className={tabla.avatar} aria-hidden="true">
                             {inicialesDe(nombre)}
                           </span>
-                          <span className={styles.personaTexto}>
-                            <span className={styles.citaNombre}>{nombre}</span>
+                          <span className={tabla.personaTexto}>
+                            <span className={tabla.nombre}>{nombre}</span>
                             {telefono ? (
                               <a
-                                className={styles.telefono}
+                                className={tabla.telefono}
                                 href={`tel:${telefono.replace(/\s+/g, '')}`}
                               >
                                 {telefono}
                               </a>
                             ) : (
-                              <span className={styles.telefono}>Sin teléfono</span>
+                              <span className={tabla.telefono}>Sin teléfono</span>
                             )}
                           </span>
                         </div>
+                      </td>
 
-                        <div className={styles.citaServicio}>
-                          <span className={styles.servicio}>{nombreServicioDeCita(cita)}</span>
-                          <span className={styles.precio}>
+                      <td data-etiqueta="Servicio">
+                        <span className={tabla.celdaContenido}>
+                          <span className={tabla.servicio}>{nombreServicioDeCita(cita)}</span>
+                          <span className={tabla.precio}>
                             {formatearPrecio(precioServicioDeCita(cita))}
                           </span>
-                          <span className={styles.resumenHora}>
-                            {resumenHorarioCita(cita)}
-                          </span>
-                        </div>
+                        </span>
+                      </td>
 
-                        <div className={styles.citaEstado}>
-                          <span className={`${styles.badge} ${claseEstado}`}>
-                            <span className={styles.punto} aria-hidden="true" />
+                      <td data-etiqueta="Profesional">
+                        <span className={tabla.profesional}>
+                          {nombreProfesionalDeCita(cita)}
+                        </span>
+                      </td>
+
+                      <td data-etiqueta="Estado">
+                        <span className={tabla.celdaContenido}>
+                          <span className={`${tabla.estadoBadge} ${claseEstado}`}>
+                            <span className={tabla.punto} aria-hidden="true" />
                             {estado.etiqueta}
                           </span>
                           {cita.estado === 'cancelada' && cita.motivoCancelacion && (
                             <TextoExpandible
                               texto={cita.motivoCancelacion}
                               lineas={2}
-                              className={styles.motivo}
+                              className={tabla.motivo}
                             />
                           )}
-                        </div>
+                        </span>
+                      </td>
 
-                        <div className={styles.citaAcciones}>
-                          {confirmada ? (
-                            <Boton
-                              tamano="sm"
-                              variante="peligroSuave"
-                              onClick={() => setCancelando(cita)}
-                            >
-                              Cancelar
-                            </Boton>
-                          ) : (
-                            <span className={styles.sinAcciones}>Sin acciones</span>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
+                      <td className={tabla.celdaAcciones}>
+                        {confirmada ? (
+                          <div className={tabla.acciones}>
+                            <MenuAccionesCita
+                              nombre={nombre}
+                              ocupada={ocupada}
+                              accion={accion}
+                              onCompletar={() => completarCita(cita)}
+                              onNoAsistir={() => setPorNoAsistir(cita)}
+                              onCancelar={() => setCancelando(cita)}
+                            />
+                          </div>
+                        ) : (
+                          <span className={tabla.sinAcciones}>Sin acciones</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
@@ -678,8 +896,11 @@ export default function AgendaProfesionalPage() {
       {citaEnFoco && (
         <DetalleCitaCalendario
           cita={citaEnFoco}
+          ocupada={accion?.id === citaEnFoco._id}
           onCerrar={() => setCitaEnFoco(null)}
           onCancelar={cancelarDesdeDetalle}
+          onCompletar={completarDesdeDetalle}
+          onNoAsistir={noAsistioDesdeDetalle}
         />
       )}
 
@@ -689,6 +910,21 @@ export default function AgendaProfesionalPage() {
           onGuardar={guardarCancelacion}
           onCerrar={() => setCancelando(null)}
         />
+      )}
+
+      {porNoAsistir && (
+        <Confirmacion
+          titulo="Marcar como no asistida"
+          cargando={accion?.id === porNoAsistir._id && accion?.tipo === 'noAsistio'}
+          textoConfirmar="Marcar no asistida"
+          onConfirmar={guardarNoAsistio}
+          onCerrar={() => setPorNoAsistir(null)}
+        >
+          <p>
+            La cita de <strong>{nombreClienteDeCita(porNoAsistir)}</strong> quedará marcada como
+            “no asistió”. Administración recibirá el aviso.
+          </p>
+        </Confirmacion>
       )}
     </div>
   );

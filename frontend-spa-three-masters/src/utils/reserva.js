@@ -212,6 +212,24 @@ export function mensajeRecordatorioCita({
  * cancelan su cita. No depende del enlace único: incluye los datos y el
  * motivo para que pueda leerlo directo en WhatsApp.
  */
+/**
+ * Mensaje asistido para pedir ayuda cuando la recuperación por correo falla.
+ * No incluye tokens ni contraseñas: solo identifica la cuenta que necesita
+ * validación manual por parte del salón.
+ */
+export function mensajeRecuperacionAsistida({ correo = '', negocio } = {}) {
+  const marca = String(negocio?.marca?.nombre ?? negocio ?? '').trim() || 'el salón';
+  const cuenta = String(correo ?? '').trim().toLowerCase();
+
+  return [
+    `Hola, necesito ayuda para recuperar mi contraseña en ${marca}.`,
+    cuenta ? `Mi correo es ${cuenta}.` : '',
+    'No pude completar la recuperación por correo. ¿Me pueden ayudar a restablecer el acceso?',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export function mensajeCitaCancelada({
   nombre,
   servicio,
@@ -232,6 +250,135 @@ export function mensajeCitaCancelada({
     `Fecha: ${cuando}.`,
     motivo ? `Motivo: ${motivo}.` : '',
     'Si deseas reprogramar, respóndenos por este mismo chat.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * Aviso para el equipo (administración o profesional) cuando entra una cita.
+ * Deliberadamente NO incluye el enlace único de la clienta: ese token solo
+ * pertenece a quien agendó.
+ */
+export function mensajeNuevaCitaParaEquipo({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  negocio,
+}) {
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `Nueva cita registrada en ${marca}.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Fecha: ${cuando}.`,
+    nombre ? `Clienta: ${nombre}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** Confirmación que la clienta recibe cuando ella misma cancela. */
+export function mensajeConfirmacionCancelacionCliente({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  motivo,
+  negocio,
+}) {
+  const saludo = nombre ? `Hola ${nombre}, ` : 'Hola, ';
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `${saludo}confirmamos que cancelaste tu cita en ${marca}.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Fecha: ${cuando}.`,
+    motivo ? `Motivo: ${motivo}.` : '',
+    'El horario ya quedó libre. Si quieres agendar otra fecha, escríbenos por aquí.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** Aviso interno de cancelación, redactado para administración/profesional. */
+export function mensajeCitaCanceladaParaEquipo({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  motivo,
+  negocio,
+}) {
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `Cita cancelada en ${marca}.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Fecha: ${cuando}.`,
+    nombre ? `Clienta: ${nombre}.` : '',
+    motivo ? `Motivo: ${motivo}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** Aviso interno de reprogramación, redactado para el equipo. */
+export function mensajeCitaReprogramadaParaEquipo({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  anterior,
+  negocio,
+}) {
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `Cita reprogramada en ${marca}.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Nueva fecha: ${cuando}.`,
+    anterior ? `Antes: ${anterior}.` : '',
+    nombre ? `Clienta: ${nombre}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** Aviso de cambio de horario para la clienta o para el equipo. */
+export function mensajeCitaReprogramada({
+  nombre,
+  servicio,
+  profesional,
+  fecha,
+  hora,
+  anterior,
+  negocio,
+}) {
+  const saludo = nombre ? `Hola ${nombre}, ` : 'Hola, ';
+  const detalles = [servicio, profesional].filter(Boolean).join(' con ');
+  const cuando = resumenFechaHora(fecha, hora);
+  const marca = String(negocio ?? '').trim() || 'el salón';
+
+  return [
+    `${saludo}tu cita en ${marca} fue reprogramada.`,
+    detalles ? `Servicio: ${detalles}.` : '',
+    `Nueva fecha: ${cuando}.`,
+    anterior ? `Antes: ${anterior}.` : '',
+    'Si necesitas cambiarla otra vez, respóndenos por este mismo chat.',
   ]
     .filter(Boolean)
     .join('\n');

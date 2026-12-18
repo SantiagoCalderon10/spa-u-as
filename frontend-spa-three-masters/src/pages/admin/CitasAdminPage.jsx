@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Aviso from '../../components/admin/Aviso';
 import Boton from '../../components/admin/Boton';
 import CalendarioDiaCitas from '../../components/admin/CalendarioDiaCitas';
@@ -176,6 +176,8 @@ export default function CitasAdminPage() {
   const { horarios, cargando: cargandoHorarios } = useHorarios();
   const { profesionales, cargando: cargandoProfesionales } = useProfesionales();
   const navegar = useNavigate();
+  const [parametros, setParametros] = useSearchParams();
+  const citaSolicitada = parametros.get('cita');
 
   const [vista, setVista] = useState(vistaInicial);
   const [busqueda, setBusqueda] = useState('');
@@ -196,6 +198,22 @@ export default function CitasAdminPage() {
       // Sin almacenamiento la preferencia solo dura la sesión actual.
     }
   }, [vista]);
+
+  // Los avisos internos enlazan con `?cita=…`; al cargar la agenda abrimos el
+  // detalle y situamos el calendario en la fecha de esa cita. El parámetro se
+  // consume: si quedara en la URL, al cerrar el diálogo el efecto volvería a
+  // abrirlo porque `citaEnFoco` pasa a ser null.
+  useEffect(() => {
+    if (!citaSolicitada || cargando) return;
+    const encontrada = citas.find((cita) => String(cita._id) === citaSolicitada);
+    if (!encontrada) return;
+    setCitaEnFoco(encontrada);
+    setFechaSeleccionada(claveFechaDeCita(encontrada));
+
+    const restantes = new URLSearchParams(parametros);
+    restantes.delete('cita');
+    setParametros(restantes, { replace: true });
+  }, [citaSolicitada, citas, cargando, parametros, setParametros]);
 
   const cerrarAviso = useCallback(() => setAviso(null), []);
 

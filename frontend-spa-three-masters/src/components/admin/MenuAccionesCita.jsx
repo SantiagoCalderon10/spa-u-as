@@ -220,6 +220,7 @@ export default function MenuAccionesCita({
     operacion();
   };
 
+  // Las opciones sin manejador no se pintan: la agenda profesional no reprograma.
   const items = [
     {
       clave: 'reprogramar',
@@ -251,7 +252,7 @@ export default function MenuAccionesCita({
       operacion: onCancelar,
       peligro: true,
     },
-  ];
+  ].filter((item) => typeof item.operacion === 'function');
 
   return (
     <>

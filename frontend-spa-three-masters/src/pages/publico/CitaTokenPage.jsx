@@ -4,7 +4,13 @@ import { cancelarCitaPorToken, obtenerCitaPorToken } from '../../api/citaService
 import { useConfiguracion } from '../../context/ConfiguracionContext';
 import { nombreProfesionalDeCita } from '../../utils/citas';
 import { formatearPrecio, mensajeDeError } from '../../utils/catalogo';
-import { etiquetaEstado, formatearFechaCita, formatearHora } from '../../utils/reserva';
+import {
+  enlaceWhatsApp,
+  etiquetaEstado,
+  formatearFechaCita,
+  formatearHora,
+  mensajeConfirmacionCancelacionCliente,
+} from '../../utils/reserva';
 import styles from './Reserva.module.css';
 
 const CLASES_ESTADO = {
@@ -79,6 +85,19 @@ export default function CitaTokenPage() {
   const estado = etiquetaEstado(cita?.estado);
   const puedeCancelar = cita?.estado === 'confirmada';
 
+  const mensajeConfirmacion =
+    cita?.estado === 'cancelada' && cita.canceladaPor === 'cliente'
+      ? mensajeConfirmacionCancelacionCliente({
+          nombre: cita.idCliente?.nombre,
+          servicio: cita.servicio?.name,
+          profesional: nombreProfesionalDeCita(cita),
+          fecha: cita.fecha,
+          hora: cita.horaInicio,
+          motivo: cita.motivoCancelacion,
+          negocio: contenido.marca.nombre,
+        })
+      : '';
+
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -148,6 +167,16 @@ export default function CitaTokenPage() {
               <div className={styles.notice}>
                 <p>Esta cita fue cancelada {QUIEN_CANCELA[cita.canceladaPor] ?? 'por el salón'}.</p>
                 {cita.motivoCancelacion && <p>Motivo: {cita.motivoCancelacion}</p>}
+                {mensajeConfirmacion && cita.idCliente?.telefono && (
+                  <a
+                    className={styles.secondary}
+                    href={enlaceWhatsApp(cita.idCliente.telefono, mensajeConfirmacion)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Confirmar cancelación por WhatsApp
+                  </a>
+                )}
               </div>
             )}
 

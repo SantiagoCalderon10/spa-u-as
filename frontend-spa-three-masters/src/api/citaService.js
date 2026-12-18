@@ -35,6 +35,16 @@ export const cancelarCitaProfesional = async (id, motivo) => {
   return response.data;
 };
 
+export const completarCitaProfesional = async (id) => {
+  const response = await axiosClient.patch(`/citas/mias/${id}/completar`);
+  return response.data;
+};
+
+export const marcarCitaNoAsistioProfesional = async (id) => {
+  const response = await axiosClient.patch(`/citas/mias/${id}/no-asistio`);
+  return response.data;
+};
+
 /* ------------------------- Panel de la clienta ------------------------- */
 
 export const getMisCitas = async ({ signal } = {}) => {

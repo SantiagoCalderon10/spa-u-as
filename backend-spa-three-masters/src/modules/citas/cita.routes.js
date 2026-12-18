@@ -17,6 +17,16 @@ export function crearCitaRoutes(citaControlador, guardia) {
         guardia.soloProfesional,
         citaControlador.cancelarMiCita.bind(citaControlador)
     );
+    router.patch(
+        "/mias/:id/completar",
+        guardia.soloProfesional,
+        citaControlador.completarMiCita.bind(citaControlador)
+    );
+    router.patch(
+        "/mias/:id/no-asistio",
+        guardia.soloProfesional,
+        citaControlador.marcarMiCitaNoAsistida.bind(citaControlador)
+    );
 
     // Historial de la clienta autenticada. También va antes del bloqueo admin.
     router.get(

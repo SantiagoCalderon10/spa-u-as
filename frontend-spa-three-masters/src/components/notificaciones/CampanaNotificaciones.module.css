@@ -1,0 +1,303 @@
+/*
+ * Campana compartida por administración, profesional y área de clientas.
+ * Usa los tokens del panel cuando está disponible y cae a valores neutros en
+ * la navbar pública, así el mismo componente sirve en las tres zonas.
+ */
+
+.raiz {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.boton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--admin-text, var(--landing-text, #3b2b30));
+  background-color: var(--admin-surface, var(--nav-surface, #fff));
+  border: 1px solid var(--admin-border, var(--nav-border, #e5d9d0));
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.boton:hover {
+  border-color: var(--admin-primary, var(--landing-primary, #7b2138));
+  transform: translateY(-1px);
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--admin-primary, var(--landing-primary, #7b2138));
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background-color: var(--admin-primary, var(--landing-primary, #7b2138));
+  border: 2px solid var(--admin-surface, var(--nav-surface, #fff));
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 250;
+  width: min(380px, calc(100vw - 2rem));
+  max-height: min(68vh, 560px);
+  overflow-y: auto;
+  padding: 14px;
+  color: var(--admin-text, var(--landing-text, #3b2b30));
+  background-color: var(--admin-surface, var(--nav-surface, #fff));
+  border: 1px solid var(--admin-border, var(--nav-border, #e5d9d0));
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-button, 0 18px 45px rgba(48, 30, 36, 0.18));
+  animation: aparecer 0.18s ease-out;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--admin-border, var(--nav-border, #e5d9d0));
+}
+
+.tituloPanel {
+  display: block;
+  font-size: 15px;
+}
+
+.detalle {
+  display: block;
+  margin-top: 2px;
+  color: var(--admin-text-suave, #7a6870);
+  font-size: 12px;
+}
+
+.cerrar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cerrar:hover,
+.cerrar:focus-visible {
+  background-color: var(--admin-surface-alt, #f7f1f2);
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.filtro,
+.marcarTodas,
+.accion,
+.accionPrincipal,
+.accionWhatsapp {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.filtro {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--admin-border, var(--nav-border, #e5d9d0));
+}
+
+.filtroActivo {
+  color: #fff;
+  background-color: var(--admin-primary, var(--landing-primary, #7b2138));
+  border-color: var(--admin-primary, var(--landing-primary, #7b2138));
+}
+
+.marcarTodas {
+  margin-left: auto;
+  color: var(--admin-primary, var(--landing-primary, #7b2138));
+  background: transparent;
+  border: 0;
+}
+
+.estadoVacio {
+  padding: 18px 8px;
+  color: var(--admin-text-suave, #7a6870);
+  font-size: 13px;
+  text-align: center;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 11px 12px;
+  background-color: var(--admin-surface-alt, #fbf8f9);
+  border: 1px solid var(--admin-border, var(--nav-border, #e5d9d0));
+  border-radius: 12px;
+}
+
+.itemNuevo {
+  border-color: var(--admin-primary, var(--landing-primary, #7b2138));
+  box-shadow: inset 3px 0 0 var(--admin-primary, var(--landing-primary, #7b2138));
+}
+
+.itemCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tipo {
+  padding: 3px 8px;
+  background-color: var(--admin-surface, #fff);
+  border: 1px solid var(--admin-border, #e5d9d0);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tipo[data-tipo='cita_cancelada'] {
+  color: var(--color-danger, #a33535);
+  border-color: var(--color-danger-border, #e3b5b5);
+}
+
+.tipo[data-tipo='cita_reprogramada'] {
+  color: var(--color-warning, #9a6412);
+  border-color: var(--color-warning-border, #e6cf9f);
+}
+
+.tiempo {
+  flex-shrink: 0;
+  color: var(--admin-text-suave, #7a6870);
+  font-size: 11px;
+}
+
+.itemTitulo {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.itemMensaje {
+  margin-top: 4px;
+  color: var(--admin-text-suave, #6f5d65);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.accionPrincipal {
+  color: #fff;
+  background-color: var(--admin-primary, var(--landing-primary, #7b2138));
+  border: 1px solid transparent;
+}
+
+.accion {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--admin-border, #e5d9d0);
+}
+
+.accionWhatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1f7a45;
+  background: transparent;
+  border: 1px solid #b7dcc6;
+}
+
+.accion:focus-visible,
+.accionPrincipal:focus-visible,
+.accionWhatsapp:focus-visible,
+.filtro:focus-visible,
+.marcarTodas:focus-visible {
+  outline: 2px solid var(--admin-primary, var(--landing-primary, #7b2138));
+  outline-offset: 1px;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    position: fixed;
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top, 0px));
+  }
+
+  .accion,
+  .accionPrincipal,
+  .accionWhatsapp {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton,
+  .panel {
+    transition: none;
+    animation: none;
+  }
+}

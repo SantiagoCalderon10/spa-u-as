@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useConfiguracion } from '../../context/ConfiguracionContext';
+import CampanaNotificaciones from '../notificaciones/CampanaNotificaciones';
 import styles from './Navbar.module.css';
 
 function IconoFlechaArriba() {
@@ -147,6 +148,12 @@ export default function Navbar({ enLanding = true }) {
             </span>
           </button>
         </nav>
+
+        {usuario && (
+          <div className={styles.notificacionesSlot}>
+            <CampanaNotificaciones />
+          </div>
+        )}
 
         <Link
           to={destinoCuenta}

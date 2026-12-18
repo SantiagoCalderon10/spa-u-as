@@ -60,23 +60,23 @@ graph LR
 > [!IMPORTANT]
 > Estas decisiones han sido aprobadas y constituyen la línea base del proyecto. Cualquier agente posterior **debe respetarlas y no proponer alternativas descartadas**.
 
-### ADR-01: Canal y Flujos de Notificaciones
-* **Decisión:** El canal de comunicación con el cliente es **exclusivamente WhatsApp**. Se descarta el envío de correos electrónicos (Nodemailer/SMTP) o SMS para evitar sobrecostos y fricción con los usuarios.
-* **Estrategia de entrega vigente (fase actual):** notificaciones **asistidas por enlaces `wa.me`** con el mensaje ya redactado desde el panel. No se integra todavía la API oficial de WhatsApp Business (requiere número dedicado, verificación y aprobación de plantillas, con latencias de 24–72 h y posible cobro), por riesgo frente a la fecha de entrega.
-  - Los mensajes **no dependen del enlace único con token**: incluyen servicio, profesional, fecha, hora y motivo, de modo que la clienta lee todo en el chat.
-  - El adaptador de envío vive en el frontend ([`utils/reserva.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/utils/reserva.js)): `enlaceWhatsApp`, `mensajeEnlaceCita` y `mensajeCitaCancelada`. Cuando se automatice, solo se reemplaza esa capa.
-  - **Datos de contacto públicos:** WhatsApp/teléfono `+57 320 914 4129`, Instagram `@maryuricediel` y Facebook `Maryury Cediel`. Están centralizados en [`content/landing.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/content/landing.js) (`REDES` y `CONTACTO`) y los consumen `Footer.jsx`, `ContactoSection.jsx` y `GaleriaSection.jsx`; no se duplican números ni URLs en los componentes.
-* **Flujos Requeridos:**
-  1. **Agendamiento de Cita (Público / Registrado):**
-     - *Cliente:* Recibe confirmación vía WhatsApp con los detalles de su cita y su enlace único con token personal (`/cita/:token`).
-     - *Profesional:* Se le notifica vía WhatsApp / enlace directo cuando una nueva cita queda confirmada en su agenda.
-  2. **Cancelación de Cita (por Administrador o Profesional):**
-     - Se notifica al cliente a su número de WhatsApp registrado, informando que su cita fue cancelada y especificando el **motivo obligatorio** de cancelación.
-     - Implementado: tras cancelar en `CancelarCitaFormulario.jsx` el diálogo **no se cierra** y muestra el botón **“Avisar por WhatsApp”** con el mensaje prellenado.
-  3. **Cancelación de Cita (por Cliente o Profesional):**
-     - Se notifica de inmediato al Administrador para permitir la liberación y reprogramación de la agenda del salón.
-  4. **Baja definitiva de una profesional con citas futuras:**
-     - Si el administrador confirma cancelarlas, al terminar la baja se listan **botones de WhatsApp por clienta** en `EliminarProfesionalFormulario.jsx`, cada uno con fecha, servicio y motivo.
+### ADR-01 (revisado): Canales y Flujos de Notificaciones
+* **Decisión revisada:** el sistema **no depende de un único medio de comunicación**. Se combinan tres canales complementarios, según la cuenta y el contexto:
+  1. **Aviso interno persistido** (campana con badge) para administración, profesionales y clientas con cuenta.
+  2. **WhatsApp asistido** mediante enlaces `wa.me` con el mensaje prellenado: es el canal de salida hacia la clienta y el equipo mientras no se integre la API oficial.
+  3. **Bandeja en la cuenta de la clienta**: el mismo aviso interno queda disponible en `/cuenta` cuando la clienta tiene usuario vinculado.
+  - Correo/SMS siguen fuera de esta fase por costo y fricción, pero la decisión ya no los descarta por diseño: la capa de adaptadores permite agregarlos sin tocar la lógica de negocio. La API oficial de WhatsApp Business tampoco se integra todavía (número dedicado, verificación y aprobación de plantillas), por riesgo frente a la fecha de entrega.
+* **Aviso interno:** el documento `Notificacion` guarda destinatario, rol, tipo, cita, `datos` y enlace de acción. La creación es idempotente por `eventoClave + destinatario` y **best-effort**: si falla, se registra el error pero no se revierte la cita. El enlace único con token de la clienta nunca se expone en avisos del equipo.
+* **Adaptador de WhatsApp:** vive en el frontend ([`utils/reserva.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/utils/reserva.js) y [`utils/notificaciones.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/utils/notificaciones.js)); los mensajes incluyen servicio, profesional, fecha, hora y motivo, sin depender del token. Cuando se automatice, solo se reemplaza esa capa.
+* **Datos de contacto públicos de la instancia original:** WhatsApp/teléfono `+57 320 914 4129`, Instagram `@maryuricediel` y Facebook `Maryury Cediel`, centralizados en [`content/landing.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/content/landing.js) como respaldo. En una instancia sembrada, los datos que manda `GET /api/negocio` tienen prioridad; no se heredan de Three Masters.
+* **Matriz de destinatarios vigente:**
+  1. **Cita nueva:** aviso a administración activa y a la profesional asignada; la clienta recibe la confirmación con su enlace único.
+  2. **Cancela la clienta:** aviso a administración, profesional y a la propia clienta (si tiene cuenta). Se muestra confirmación por WhatsApp en la página pública.
+  3. **Cancela la profesional:** aviso a administración y a la clienta; no se avisa de nuevo a quien cancela.
+  4. **Cancela administración:** aviso a profesional y a la clienta, con motivo obligatorio. Tras cancelar en `CancelarCitaFormulario.jsx` el diálogo no se cierra y ofrece **“Avisar por WhatsApp”**.
+  5. **Reprogramación:** aviso a administración, profesional y clienta.
+  6. **Completada / no asistió:** registro interno para administración; si la acción la ejecuta la profesional, no se avisa de nuevo a quien la realiza (`omitirProfesional: true`). La clienta no cambia de estado por esta acción.
+  7. **Baja definitiva de una profesional con citas futuras:** las citas canceladas avisan a administración y clienta; al terminar se listan **botones de WhatsApp por clienta** en `EliminarProfesionalFormulario.jsx`, cada uno con fecha, servicio y motivo.
 
 ### ADR-02: Estrategia de Pruebas de Software (Requisito Docente USCO)
 * **Requisito del Docente:** Se debe evidenciar formalmente la verificación y validación del sistema mediante pruebas estáticas y, como mínimo, **pruebas unitarias dinámicas**.
@@ -117,7 +117,7 @@ graph LR
 | :--- | :--- | :--- |
 | **Público / Invitado** | `/`, `/reservar`, `/cita/:token`, `/cuenta` | Consulta catálogo, revisa disponibilidad en tiempo real, reserva sin cuenta, gestiona o cancela su cita por token seguro. `/cuenta` es el **único acceso**: allí inicia sesión el equipo (`/admin`, `/profesional`) y la clienta, y también puede crear cuenta. `/admin/login` solo redirige. |
 | **Cliente** | `/cuenta/perfil`, `/cuenta/citas/:id` | Gestiona su perfil (nombre, teléfono, correo), historial de citas propias y cancelación directa autenticada. |
-| **Profesional** | `/profesional/agenda` | Consulta su agenda del día y fechas futuras, visualiza clientas y servicios asignados, cancela citas justificando motivo. |
+| **Profesional** | `/profesional/agenda` | Consulta su agenda del día y fechas futuras en la misma vista **Tabla / Calendario** del panel administrativo, pero limitada a sus propias citas; visualiza clientas y servicios asignados, cancela citas justificando motivo y cierra sus citas como **completada** o **no asistió** desde la tabla y desde el detalle. No reprograma: esa acción queda en administración. Las rutas `/citas/mias/:id/completar` y `/citas/mias/:id/no-asistio` resuelven la profesional desde el token y rechazan citas ajenas (403) o que no estén confirmadas (409). |
 | **Administrador** | `/admin/*` (`resumen`, `citas`, `servicios`, `categorias`, `profesionales`, `horarios`) | Control total, CRUD de catálogos y personal, reprogramación de citas, estadísticas con filtros temporales. |
 
 ---
@@ -138,6 +138,7 @@ Estado de las prioridades técnicas de cierre:
      - [`Profesional.test.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/backend-spa-three-masters/test/Profesional.test.js): validación de atención según especialidad (`atiende`), agregación y remoción.
      - [`ProfesionalServicio.test.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/backend-spa-three-masters/test/ProfesionalServicio.test.js): guards de la baja definitiva (citas futuras, horarios, motivo y cuenta) con reloj fijo.
    - Además, [`tests/citas.test.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/backend-spa-three-masters/tests/citas.test.js) cubre el flujo de `CitaServicio.crearCita`, incluido el snapshot `profesional.nombre`.
+   - [`CitaServicioProfesional.test.js`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/backend-spa-three-masters/test/CitaServicioProfesional.test.js) cubre completar/no asistió desde la agenda profesional: perfil resuelto desde el token, cita ajena (403), cita no confirmada (409) y aviso interno con `omitirProfesional: true`.
    - Conexión activa en capas de servicio:
      - `cita.servicio.js`: usa `Horario.duracionMinutos` y `Horario.cubre` en cálculo de slots de disponibilidad.
      - `horario.servicio.js`: valida rangos con `Hora` y previene solapamientos con `Horario.seSolapaCon`.
@@ -149,18 +150,19 @@ Estado de las prioridades técnicas de cierre:
    - Selector reactivo segmentado: **Esta semana**, **Este mes**, **Este año** e **Histórico**.
    - Recalcula dinámicamente: KPIs superiores (citas del período, confirmadas, completadas, ingresos recaudados), distribución porcentual por estado y ranking de servicios más solicitados.
 
-3. **Notificaciones WhatsApp (Parcial: entrega por enlaces `wa.me`):** 🟡 **EN CURSO**
-   - ✅ Aviso de cancelación con motivo a la clienta (botón “Avisar por WhatsApp” tras cancelar).
-   - ✅ Aviso a cada clienta afectada al dar de baja a una profesional.
-   - ✅ Recordatorio de cita y aviso de cancelación con motivo desde el detalle de una cita en la vista de calendario (`utils/reserva.js` → `mensajeRecordatorioCita` y `mensajeCitaCancelada`).
-   - ⬜ Aviso de nueva cita a la profesional al agendar.
-   - ⬜ Aviso de cancelación al administrador cuando cancela la clienta.
-   - ⬜ Automatización vía API oficial de WhatsApp Business (fuera de esta fase; ver ADR-01).
+3. **Notificaciones multicanal (aviso interno + WhatsApp asistido):** ✅ **COMPLETADO**
+   - Backend: módulo `src/modules/notificaciones/` con entidad POO, modelo Mongoose, repositorio idempotente, servicio de destinatarios, controlador y rutas autenticadas `GET /api/notificaciones`, `GET /api/notificaciones/resumen`, `PATCH /api/notificaciones/:id/leida` y `PATCH /api/notificaciones/leer-todas`. Enganchado en `CitaServicio` y en la baja de profesionales; los fallos al notificar no revierten la cita.
+   - Frontend: `NotificacionesContext` con polling de 45 s y recarga al volver a la pestaña; campana con badge en panel admin, panel profesional y navbar de clientas. Cada aviso lleva enlace a la cita y botón de WhatsApp con el mensaje ya redactado según rol y evento.
+   - Cobertura: nueva cita, cancelación por clienta/profesional/administración, baja de profesional, reprogramación y cambios a completada/no asistió. Suite `test/NotificacionServicio.test.js` con dobles de repositorios.
+   - ✅ Aviso de cancelación con motivo a la clienta (botón “Avisar por WhatsApp” tras cancelar) y confirmación por WhatsApp en las páginas públicas de la cita.
+   - ✅ Aviso a cada clienta afectada al dar de baja a una profesional y recordatorio desde el detalle de una cita en la vista de calendario.
+   - ⬜ Automatización vía API oficial de WhatsApp Business (fuera de esta fase; ver ADR-01 revisada).
 
 4. **Calendario Interactivo en el Panel de Citas:** ✅ **COMPLETADO**
    - Calendario mensual en [`CalendarioFiltroCitas.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/admin/CalendarioFiltroCitas.jsx), a la izquierda del panel de citas: días circulares, navegación mensual, punto en los días con citas, total del mes y atajos **Hoy** / **Ver toda la agenda**. En la vista de tabla el día actúa como filtro conmutador; en la vista de calendario es la fecha que se está mirando.
    - **Vista de calendario por día** en [`CalendarioDiaCitas.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/admin/CalendarioDiaCitas.jsx) (estilo agenda): una columna por profesional (`GET /horarios` + `GET /profesionales`), eje de horas, turnos resaltados, horas fuera de turno tramadas, huecos libres con duración, citas posicionadas por minutos con color por estado y carril cuando se solapan, resumen “citas · horas libres” por columna, línea de la hora actual, navegación día anterior/Hoy/día siguiente y estados vacíos que enlazan a `/admin/horarios`. Las citas de **45 min o menos** se renderizan en modo compacto (una sola línea con hora de inicio y clienta; el servicio queda en `title`/`aria-label`) para que no se recorte el contenido en móvil ni en la agenda del profesional, que reutiliza este mismo componente.
    - El conmutador **Tabla / Calendario** vive en [`CitasAdminPage.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/pages/admin/CitasAdminPage.jsx), recuerda la preferencia en `localStorage` y aplica los mismos filtros de búsqueda y estado. Cada bloque abre [`DetalleCitaCalendario.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/components/admin/DetalleCitaCalendario.jsx) con los datos, el estado, las acciones del menú de la tabla y el enlace de recordatorio por WhatsApp.
+   - La agenda de la profesional reutiliza este mismo panel, estilos, calendario lateral, filtros y menú de acciones desde [`AgendaProfesionalPage.jsx`](file:///c:/Users/ASUS/Documents/USCO/6%20SEMESTRE/Ingenieria%20de%20Sotfware%20Orientada%20a%20Objetos/Proyecto%20Final/spa-uñas/frontend-spa-three-masters/src/pages/profesional/AgendaProfesionalPage.jsx), alimentado por `GET /api/citas/mias`. **Completar** y **No asistió** se ejecutan tanto desde la tabla como desde el detalle; **Reprogramar** no se ofrece porque pertenece a administración.
 
 5. **Subida de Imágenes del Catálogo y del Equipo:** ✅ **COMPLETADO**
    - Backend: módulo `src/modules/uploads/` con `multer` (memoria, máx. 5 MB, solo JPG/PNG/WEBP/AVIF) y `cloudinary` como almacenamiento persistente; ruta `POST /api/uploads` protegida con `guardia.soloAdministrador`. Devuelve `{ url }` y exige `carpeta` (`servicios` | `profesionales` | `negocio`).

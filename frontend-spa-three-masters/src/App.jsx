@@ -5,6 +5,7 @@ import AvisoActualizacion from './components/AvisoActualizacion/AvisoActualizaci
 import ChatbotFlotante from './components/chatbot/ChatbotFlotante';
 import { AuthProvider } from './context/AuthContext';
 import { ConfiguracionProvider } from './context/ConfiguracionContext';
+import { NotificacionesProvider } from './context/NotificacionesContext';
 import AdminLayout from './layouts/AdminLayout';
 import ProfesionalLayout from './layouts/ProfesionalLayout';
 import PublicLayout from './layouts/PublicLayout';
@@ -21,7 +22,9 @@ import LandingPage from './pages/LandingPage';
 import CitaTokenPage from './pages/publico/CitaTokenPage';
 import CuentaPage from './pages/publico/CuentaPage';
 import DetalleCitaPage from './pages/publico/DetalleCitaPage';
+import NuevaContrasenaPage from './pages/publico/NuevaContrasenaPage';
 import PerfilClientePage from './pages/publico/PerfilClientePage';
+import RecuperarContrasenaPage from './pages/publico/RecuperarContrasenaPage';
 import ReservaPage from './pages/publico/ReservaPage';
 
 function ScrollToTop() {
@@ -52,42 +55,46 @@ function App() {
     <ConfiguracionProvider>
       <AuthProvider>
         <BrowserRouter>
-          <ScrollToTop />
-          <ChatbotFlotante />
-          <AvisoActualizacion />
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route element={<PublicLayout />}>
-              <Route path="reservar" element={<ReservaPage />} />
-              <Route path="cita/:token" element={<CitaTokenPage />} />
-              <Route path="cuenta" element={<CuentaPage />} />
-              <Route element={<RutaPrivada roles={['cliente']} loginPath="/cuenta" />}>
-                <Route path="cuenta/perfil" element={<PerfilClientePage />} />
-                <Route path="cuenta/citas/:id" element={<DetalleCitaPage />} />
+          <NotificacionesProvider>
+            <ScrollToTop />
+            <ChatbotFlotante />
+            <AvisoActualizacion />
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route element={<PublicLayout />}>
+                <Route path="reservar" element={<ReservaPage />} />
+                <Route path="cita/:token" element={<CitaTokenPage />} />
+                <Route path="cuenta" element={<CuentaPage />} />
+                <Route path="recuperar" element={<RecuperarContrasenaPage />} />
+                <Route path="recuperar/nueva" element={<NuevaContrasenaPage />} />
+                <Route element={<RutaPrivada roles={['cliente']} loginPath="/cuenta" />}>
+                  <Route path="cuenta/perfil" element={<PerfilClientePage />} />
+                  <Route path="cuenta/citas/:id" element={<DetalleCitaPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="/admin/login" element={<RedirigirAcceso />} />
-            <Route element={<RutaPrivada roles={['administrador']} />}>
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<Navigate to="resumen" replace />} />
-                <Route path="resumen" element={<ResumenAdminPage />} />
-                <Route path="citas" element={<CitasAdminPage />} />
-                <Route path="servicios" element={<ServiciosAdminPage />} />
-                <Route path="categorias" element={<CategoriasAdminPage />} />
-                <Route path="profesionales" element={<ProfesionalesAdminPage />} />
-                <Route path="usuarios" element={<UsuariosAdminPage />} />
-                <Route path="horarios" element={<HorariosAdminPage />} />
-                <Route path="negocio" element={<NegocioAdminPage />} />
+              <Route path="/admin/login" element={<RedirigirAcceso />} />
+              <Route element={<RutaPrivada roles={['administrador']} />}>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<Navigate to="resumen" replace />} />
+                  <Route path="resumen" element={<ResumenAdminPage />} />
+                  <Route path="citas" element={<CitasAdminPage />} />
+                  <Route path="servicios" element={<ServiciosAdminPage />} />
+                  <Route path="categorias" element={<CategoriasAdminPage />} />
+                  <Route path="profesionales" element={<ProfesionalesAdminPage />} />
+                  <Route path="usuarios" element={<UsuariosAdminPage />} />
+                  <Route path="horarios" element={<HorariosAdminPage />} />
+                  <Route path="negocio" element={<NegocioAdminPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route element={<RutaPrivada roles={['profesional']} />}>
-              <Route path="/profesional" element={<ProfesionalLayout />}>
-                <Route index element={<Navigate to="agenda" replace />} />
-                <Route path="agenda" element={<AgendaProfesionalPage />} />
+              <Route element={<RutaPrivada roles={['profesional']} />}>
+                <Route path="/profesional" element={<ProfesionalLayout />}>
+                  <Route index element={<Navigate to="agenda" replace />} />
+                  <Route path="agenda" element={<AgendaProfesionalPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </NotificacionesProvider>
         </BrowserRouter>
       </AuthProvider>
     </ConfiguracionProvider>

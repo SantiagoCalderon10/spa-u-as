@@ -109,12 +109,33 @@ export class AuthServicio {
       throw new UnauthorizedError();
     }
 
+    // Si la contraseña cambió después de emitir el token, la sesión ya no sirve.
+    if (this.#tokenAnteriorACambioContrasena(payload, usuario)) {
+      throw new UnauthorizedError("La sesión expiró. Inicia sesión de nuevo.");
+    }
+
     return usuario;
   }
 
   #sinHash(usuario) {
     const obj = usuario.toObject ? usuario.toObject() : { ...usuario };
     delete obj.contrasenaHash;
+    delete obj.passwordChangedAt;
     return obj;
+  }
+
+  #tokenAnteriorACambioContrasena(payload, usuario) {
+    const cambio = usuario?.passwordChangedAt;
+    if (!cambio) return false;
+
+    const cambioMs = new Date(cambio).getTime();
+    if (Number.isNaN(cambioMs)) return false;
+
+    // `iat` viene en segundos. Se compara por segundo para no invalidar el
+    // inicio de sesión fresco hecho inmediatamente después del cambio.
+    const emitidoSeg = Number(payload?.iat);
+    if (!Number.isFinite(emitidoSeg)) return true;
+
+    return emitidoSeg < Math.floor(cambioMs / 1000);
   }
 }

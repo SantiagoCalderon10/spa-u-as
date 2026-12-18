@@ -1,13 +1,20 @@
 import { createHash, randomBytes } from 'crypto';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors/AppError.js';
-import { EstadoCita, RolUsuario } from '../../shared/enums.js';
+import { EstadoCita, RolUsuario, TipoNotificacion } from '../../shared/enums.js';
 import { Fecha } from '../../shared/utils/Fecha.js';
 import { Hora } from '../../shared/utils/Hora.js';
 import { Cita } from './models/domain/Cita.js';
 import { Horario } from '../horarios/models/domain/Horario.js';
 
 export class CitaServicio {
-    constructor(citaRepositorio, servicioRepositorio, clienteServicio, horarioRepositorio, profesionalRepositorio) {
+    constructor(
+        citaRepositorio,
+        servicioRepositorio,
+        clienteServicio,
+        horarioRepositorio,
+        profesionalRepositorio,
+        notificacionServicio = null
+    ) {
         if (!citaRepositorio) {
             throw new ValidationError("CitaRepositorio es requerido para instanciar CitaServicio");
         }
@@ -22,6 +29,7 @@ export class CitaServicio {
         this.clienteServicio = clienteServicio;
         this.horarioRepositorio = horarioRepositorio || null;
         this.profesionalRepositorio = profesionalRepositorio || null;
+        this.notificacionServicio = notificacionServicio;
     }
 
     generarToken() {
@@ -40,7 +48,45 @@ export class CitaServicio {
         }
     }
 
-    async crearCita(datosCita) {
+    /* Los avisos son best-effort: un fallo al notificar no revierte la cita. */
+    async #notificar(cita, tipo, contexto = {}) {
+        if (!this.notificacionServicio || !cita) return;
+
+        try {
+            if (tipo === TipoNotificacion.CITA_NUEVA) {
+                await this.notificacionServicio.avisarCitaNueva(cita, contexto);
+            } else {
+                await this.notificacionServicio.avisarCambioEstado(cita, {
+                    ...contexto,
+                    tipo,
+                });
+            }
+        } catch (error) {
+            console.error(
+                `No se pudieron crear los avisos de la cita ${cita._id}: ${error.message}`
+            );
+        }
+    }
+
+    async #clienteDe(cita) {
+        if (!cita?.idCliente) return null;
+        try {
+            return await this.clienteServicio.obtenerClientePorId(cita.idCliente);
+        } catch {
+            return null;
+        }
+    }
+
+    #datosAnteriores(cita) {
+        if (!cita) return null;
+        return {
+            fecha: cita.fecha,
+            horaInicio: cita.horaInicio,
+            horaFin: cita.horaFin,
+        };
+    }
+
+    async crearCita(datosCita, contexto = {}) {
         if (!datosCita) {
             throw new ValidationError("Los datos de la cita son requeridos");
         }
@@ -130,6 +176,11 @@ export class CitaServicio {
         const citaRespuesta = citaCreada.toObject ? citaCreada.toObject() : { ...citaCreada };
         delete citaRespuesta.tokenHash;
 
+        await this.#notificar(citaCreada, TipoNotificacion.CITA_NUEVA, {
+            ...contexto,
+            profesionalNombre: nombreProfesional,
+        });
+
         return { cita: citaRespuesta, enlaceToken: token };
     }
 
@@ -149,13 +200,20 @@ export class CitaServicio {
             ? await this.clienteServicio.obtenerMiCliente(usuario._id, usuario)
             : await this.clienteServicio.obtenerOCrearCliente(datosCita.cliente);
 
-        return await this.crearCita({
-            idProfesional: datosCita.idProfesional,
-            idCliente: cliente._id,
-            idServicio: datosCita.idServicio,
-            fecha: datosCita.fecha,
-            horaInicio: datosCita.horaInicio,
-        });
+        return await this.crearCita(
+            {
+                idProfesional: datosCita.idProfesional,
+                idCliente: cliente._id,
+                idServicio: datosCita.idServicio,
+                fecha: datosCita.fecha,
+                horaInicio: datosCita.horaInicio,
+            },
+            {
+                cliente,
+                clienteNombre: cliente.nombre,
+                clienteTelefono: cliente.telefono,
+            }
+        );
     }
 
     async obtenerDisponibilidad({ idProfesional, idServicio, fecha }) {
@@ -363,6 +421,23 @@ export class CitaServicio {
         return perfil;
     }
 
+    /**
+     * Cita perteneciente a la agenda de la profesional autenticada. El perfil
+     * se resuelve desde el token, nunca desde el cuerpo de la petición.
+     */
+    async #obtenerCitaDeProfesional(id, idUsuario, accion = 'gestionar') {
+        const perfil = await this.#obtenerPerfilProfesional(idUsuario);
+        const cita = await this.obtenerCitaPorId(id);
+
+        if (String(cita.idProfesional) !== String(perfil._id)) {
+            throw new ForbiddenError(
+                `No puedes ${accion} una cita que no está asignada a tu agenda`
+            );
+        }
+
+        return { cita, perfil };
+    }
+
     async obtenerCitasDeProfesional(idUsuario) {
         const perfil = await this.#obtenerPerfilProfesional(idUsuario);
         return await this.citaRepositorio.obtenerCitasPorProfesional(perfil._id);
@@ -394,24 +469,79 @@ export class CitaServicio {
         }
 
         cita.cancelar(RolUsuario.CLIENTE, motivo);
+        const guardada = await this.citaRepositorio.guardar(cita);
 
-        return await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_CANCELADA, {
+            actorRol: RolUsuario.CLIENTE,
+            motivo,
+            cliente,
+            clienteNombre: cliente.nombre,
+            clienteTelefono: cliente.telefono,
+            idUsuarioCliente: cliente.idUsuario,
+        });
+
+        return guardada;
     }
 
     async cancelarCitaDeProfesional(id, idUsuario, motivo) {
         this.validarMotivo(motivo);
 
-        const perfil = await this.#obtenerPerfilProfesional(idUsuario);
-        const cita = await this.obtenerCitaPorId(id);
-
-        // La profesional solo puede cancelar lo que está asignado a su agenda.
-        if (String(cita.idProfesional) !== String(perfil._id)) {
-            throw new ForbiddenError("No puedes cancelar una cita que no está asignada a tu agenda");
-        }
+        const { cita, perfil } = await this.#obtenerCitaDeProfesional(
+            id,
+            idUsuario,
+            'cancelar'
+        );
 
         cita.cancelar(RolUsuario.PROFESIONAL, motivo);
+        const guardada = await this.citaRepositorio.guardar(cita);
+        const cliente = await this.#clienteDe(guardada);
 
-        return await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_CANCELADA, {
+            actorRol: RolUsuario.PROFESIONAL,
+            actorNombre: perfil?.nombrecompleto ?? '',
+            motivo,
+            cliente,
+        });
+
+        return guardada;
+    }
+
+    /** Cierra una cita propia ya atendida desde la agenda de la profesional. */
+    async completarCitaDeProfesional(id, idUsuario) {
+        const { cita } = await this.#obtenerCitaDeProfesional(id, idUsuario, 'completar');
+
+        cita.completar();
+        const guardada = await this.citaRepositorio.guardar(cita);
+
+        await this.#notificar(guardada, TipoNotificacion.CITA_COMPLETADA, {
+            actorRol: RolUsuario.PROFESIONAL,
+            actorNombre: cita.profesional?.nombre ?? '',
+            omitirProfesional: true,
+            cliente: await this.#clienteDe(guardada),
+        });
+
+        return guardada;
+    }
+
+    /** Registra la inasistencia desde la agenda de la profesional. */
+    async marcarNoAsistidaDeProfesional(id, idUsuario) {
+        const { cita } = await this.#obtenerCitaDeProfesional(
+            id,
+            idUsuario,
+            'marcar como no asistida'
+        );
+
+        cita.marcarNoAsistida();
+        const guardada = await this.citaRepositorio.guardar(cita);
+
+        await this.#notificar(guardada, TipoNotificacion.CITA_NO_ASISTIDA, {
+            actorRol: RolUsuario.PROFESIONAL,
+            actorNombre: cita.profesional?.nombre ?? '',
+            omitirProfesional: true,
+            cliente: await this.#clienteDe(guardada),
+        });
+
+        return guardada;
     }
 
     async obtenerCitaPorToken(token) {
@@ -431,7 +561,16 @@ export class CitaServicio {
         this.validarMotivo(motivo);
         const cita = await this.obtenerCitaPorToken(token);
         cita.cancelar(RolUsuario.CLIENTE, motivo);
-        return await this.citaRepositorio.guardar(cita);
+        const guardada = await this.citaRepositorio.guardar(cita);
+        const cliente = await this.#clienteDe(guardada);
+
+        await this.#notificar(guardada, TipoNotificacion.CITA_CANCELADA, {
+            actorRol: RolUsuario.CLIENTE,
+            motivo,
+            cliente,
+        });
+
+        return guardada;
     }
 
     async actualizarCita(id, datosActualizados) {
@@ -485,8 +624,16 @@ export class CitaServicio {
         const cita = await this.obtenerCitaPorId(id);
 
         cita.cancelar(rolUsuario, motivo);
+        const guardada = await this.citaRepositorio.guardar(cita);
+        const cliente = await this.#clienteDe(guardada);
 
-        return await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_CANCELADA, {
+            actorRol: rolUsuario,
+            motivo,
+            cliente,
+        });
+
+        return guardada;
     }
 
     async reprogramarCita(id, { nuevaFecha, nuevaHoraInicio } = {}) {
@@ -512,6 +659,7 @@ export class CitaServicio {
             throw new ValidationError(error.message);
         }
 
+        const anterior = this.#datosAnteriores(cita);
         cita.reprogramar(nuevaFecha, nuevaHoraInicio, nuevaHoraFin);
 
         const citasDelDia = await this.citaRepositorio.obtenerCitasConfirmadasPorProfesionalYFecha(
@@ -530,22 +678,41 @@ export class CitaServicio {
             throw new ConflictError("El profesional ya tiene una cita confirmada en ese horario");
         }
 
-        return await this.citaRepositorio.guardar(cita);
+        const guardada = await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_REPROGRAMADA, {
+            actorRol: RolUsuario.ADMINISTRADOR,
+            anterior,
+            cliente: await this.#clienteDe(guardada),
+        });
+
+        return guardada;
     }
 
     async completarCita(id) {
         const cita = await this.obtenerCitaPorId(id);
 
         cita.completar();
+        const guardada = await this.citaRepositorio.guardar(cita);
 
-        return await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_COMPLETADA, {
+            actorRol: RolUsuario.ADMINISTRADOR,
+            cliente: await this.#clienteDe(guardada),
+        });
+
+        return guardada;
     }
 
     async marcarNoAsistida(id) {
         const cita = await this.obtenerCitaPorId(id);
 
         cita.marcarNoAsistida();
+        const guardada = await this.citaRepositorio.guardar(cita);
 
-        return await this.citaRepositorio.guardar(cita);
+        await this.#notificar(guardada, TipoNotificacion.CITA_NO_ASISTIDA, {
+            actorRol: RolUsuario.ADMINISTRADOR,
+            cliente: await this.#clienteDe(guardada),
+        });
+
+        return guardada;
     }
 }

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { cancelarCitaProfesional, getCitasProfesional } from '../api/citaService';
+import {
+  cancelarCitaProfesional,
+  completarCitaProfesional,
+  getCitasProfesional,
+  marcarCitaNoAsistioProfesional,
+} from '../api/citaService';
 import { mensajeDeError } from '../utils/catalogo';
 
 export function useCitasProfesional() {
@@ -38,5 +43,29 @@ export function useCitasProfesional() {
     [recargar]
   );
 
-  return { citas, cargando, error, recargar, cancelar };
+  const completar = useCallback(
+    async (id) => {
+      await completarCitaProfesional(id);
+      await recargar();
+    },
+    [recargar]
+  );
+
+  const marcarNoAsistio = useCallback(
+    async (id) => {
+      await marcarCitaNoAsistioProfesional(id);
+      await recargar();
+    },
+    [recargar]
+  );
+
+  return {
+    citas,
+    cargando,
+    error,
+    recargar,
+    cancelar,
+    completar,
+    marcarNoAsistio,
+  };
 }

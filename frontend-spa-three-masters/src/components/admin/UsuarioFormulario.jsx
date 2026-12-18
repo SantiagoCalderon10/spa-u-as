@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import Boton from './Boton';
 import Campo from './Campo';
+import CampoContrasena from '../CampoContrasena';
 import Dialogo from './Dialogo';
 import Interruptor from './Interruptor';
 import { esConflicto, mensajeDeError } from '../../utils/catalogo';
-import { correoValido, digitosTelefono, formatearTelefono, normalizarCorreo } from '../../utils/validacion';
+import { digitosTelefono, formatearTelefono, normalizarCorreo } from '../../utils/validacion';
 import {
   cuerpoUsuario,
   datosFormularioUsuario,
@@ -191,14 +192,13 @@ export default function UsuarioFormulario({ usuario, onGuardar, onCerrar }) {
               ayuda={editando ? 'Déjala en blanco para conservar la contraseña actual.' : 'Mínimo 6 caracteres.'}
               opcional={editando}
             >
-              <input
+              <CampoContrasena
                 id="usuario-contrasena"
                 className={styles.control}
-                type="password"
                 value={datos.contrasena}
                 onChange={cambiar('contrasena')}
                 placeholder={editando ? 'Sin cambios' : 'Mínimo 6 caracteres'}
-                autoComplete={editando ? 'new-password' : 'new-password'}
+                autoComplete="new-password"
                 aria-invalid={Boolean(errores.contrasena)}
                 aria-describedby={errores.contrasena ? 'usuario-contrasena-error' : 'usuario-contrasena-ayuda'}
               />

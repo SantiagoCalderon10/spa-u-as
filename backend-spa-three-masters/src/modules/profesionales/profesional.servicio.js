@@ -1,5 +1,5 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors/AppError.js';
-import { RolUsuario } from '../../shared/enums.js';
+import { RolUsuario, TipoNotificacion } from '../../shared/enums.js';
 import { Fecha } from '../../shared/utils/Fecha.js';
 import { Hora } from '../../shared/utils/Hora.js';
 
@@ -12,6 +12,7 @@ export class ProfesionalServicio {
       citaRepositorio = null,
       horarioRepositorio = null,
       usuarioServicio = null,
+      notificacionServicio = null,
       reloj = () => new Date(),
     } = {}
   ) {
@@ -19,6 +20,7 @@ export class ProfesionalServicio {
     this.citaRepositorio = citaRepositorio;
     this.horarioRepositorio = horarioRepositorio;
     this.usuarioServicio = usuarioServicio;
+    this.notificacionServicio = notificacionServicio;
     this.reloj = reloj;
   }
 
@@ -136,6 +138,23 @@ export class ProfesionalServicio {
       cita.cancelar(RolUsuario.ADMINISTRADOR, textoMotivo);
       const guardada = await this.citaRepositorio.guardar(cita);
       citasCanceladas.push(this.#mapearCita(guardada ?? cita));
+
+      // Aviso interno antes de borrar el perfil: la profesional no se notifica
+      // porque es la administración quien cancela desde la baja.
+      try {
+        await this.notificacionServicio?.avisarCambioEstado(guardada ?? cita, {
+          tipo: TipoNotificacion.CITA_CANCELADA,
+          actorRol: RolUsuario.ADMINISTRADOR,
+          motivo: textoMotivo,
+          profesionalNombre: profesional?.nombrecompleto ?? '',
+          omitirProfesional: true,
+          incluirAdministrador: true,
+        });
+      } catch (error) {
+        console.error(
+          `No se pudieron crear los avisos de la cita ${cita._id}: ${error.message}`
+        );
+      }
     }
 
     if (horarios.length > 0) {
