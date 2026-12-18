@@ -17,3 +17,13 @@ export const marcarTodasLeidas = async () => {
   const response = await axiosClient.patch('/notificaciones/leer-todas');
   return response.data;
 };
+
+export const eliminarNotificacion = async (id) => {
+  const response = await axiosClient.delete(`/notificaciones/${id}`);
+  return response.data;
+};
+
+export const eliminarNotificacionesLeidas = async () => {
+  const response = await axiosClient.delete('/notificaciones/leidas');
+  return response.data;
+};

@@ -55,6 +55,20 @@ export class NotificacionRepositorio {
     );
   }
 
+  async eliminar(id, idUsuario) {
+    return await NotificacionModel.findOneAndDelete({
+      _id: id,
+      destinatario: idUsuario,
+    }).lean();
+  }
+
+  async eliminarLeidas(idUsuario) {
+    return await NotificacionModel.deleteMany({
+      destinatario: idUsuario,
+      leida: true,
+    });
+  }
+
   async obtenerPorCita(idCita) {
     return await NotificacionModel.find({ cita: idCita })
       .sort({ fechaCreacion: -1 })

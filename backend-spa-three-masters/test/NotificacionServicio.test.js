@@ -327,4 +327,41 @@ describe('NotificacionServicio', () => {
     const resultado = await servicio.marcarTodasLeidas(ADMIN._id);
     assert.equal(resultado.marcadas, 1);
   });
+
+  it('permite eliminar un aviso y limpiar solo las leídas', async () => {
+    const { servicio, notificacionRepo } = crearServicio();
+    notificacionRepo.eliminar = async (id, idUsuario) => {
+      const indice = notificacionRepo.items.findIndex(
+        (item) => String(item._id) === String(id) && String(item.destinatario) === String(idUsuario)
+      );
+      if (indice < 0) return null;
+      return notificacionRepo.items.splice(indice, 1)[0];
+    };
+    notificacionRepo.eliminarLeidas = async (idUsuario) => {
+      const antes = notificacionRepo.items.length;
+      const restantes = notificacionRepo.items.filter(
+        (item) => !(String(item.destinatario) === String(idUsuario) && item.leida)
+      );
+      // Mutar en sitio para conservar la referencia usada por el repo falso.
+      notificacionRepo.items.splice(0, notificacionRepo.items.length, ...restantes);
+      return { deletedCount: antes - notificacionRepo.items.length };
+    };
+
+    await servicio.avisarCitaNueva(citaBase(), { clienteNombre: 'Laura' });
+    await servicio.avisarCitaNueva({ ...citaBase(), _id: 'cita-2' }, { clienteNombre: 'Laura' });
+    const lista = await servicio.listar(ADMIN._id);
+    await servicio.marcarLeida(lista.items[0]._id, ADMIN._id);
+
+    const borradas = await servicio.eliminarLeidas(ADMIN._id);
+    assert.equal(borradas.eliminadas, 1);
+
+    const despues = await servicio.listar(ADMIN._id);
+    assert.equal(despues.items.length, 1);
+    assert.equal(despues.noLeidas, 1);
+
+    await servicio.eliminar(despues.items[0]._id, ADMIN._id);
+    const final = await servicio.listar(ADMIN._id);
+    assert.equal(final.items.length, 0);
+    assert.equal(final.noLeidas, 0);
+  });
 });

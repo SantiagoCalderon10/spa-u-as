@@ -43,7 +43,7 @@ function IconoWhatsApp() {
 }
 
 export default function CampanaNotificaciones() {
-  const { items, noLeidas, cargando, error, marcarLeida, marcarTodas } =
+  const { items, noLeidas, cargando, error, marcarLeida, marcarTodas, eliminarAviso, limpiarLeidas } =
     useNotificaciones();
   const { contenido } = useConfiguracion();
 
@@ -70,6 +70,7 @@ export default function CampanaNotificaciones() {
   }, [abierta]);
 
   const visibles = soloNoLeidas ? items.filter((aviso) => !aviso.leida) : items;
+  const hayLeidas = items.some((aviso) => aviso.leida);
   const negocio = contenido.marca.nombre;
 
   const abrirAviso = (aviso) => {
@@ -136,6 +137,11 @@ export default function CampanaNotificaciones() {
                 Marcar todas
               </button>
             )}
+            {hayLeidas && (
+              <button type="button" className={styles.marcarTodas} onClick={limpiarLeidas}>
+                Limpiar leídas
+              </button>
+            )}
           </div>
 
           {error && (
@@ -169,9 +175,20 @@ export default function CampanaNotificaciones() {
                     <span className={styles.tipo} data-tipo={aviso.tipo}>
                       {etiquetaTipoNotificacion(aviso.tipo)}
                     </span>
-                    <span className={styles.tiempo}>
-                      {tiempoRelativo(aviso.fechaCreacion)}
-                    </span>
+                    <div className={styles.itemMeta}>
+                      <span className={styles.tiempo}>
+                        {tiempoRelativo(aviso.fechaCreacion)}
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.eliminarItem}
+                        onClick={() => eliminarAviso(aviso._id)}
+                        aria-label={`Eliminar aviso: ${aviso.titulo}`}
+                        title="Eliminar aviso"
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
 
                   <strong className={styles.itemTitulo}>{aviso.titulo}</strong>
@@ -196,6 +213,14 @@ export default function CampanaNotificaciones() {
                         Marcar como leída
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className={styles.accionEliminar}
+                      onClick={() => eliminarAviso(aviso._id)}
+                      aria-label={`Eliminar aviso: ${aviso.titulo}`}
+                    >
+                      Eliminar
+                    </button>
                     {enlaceWhatsapp && (
                       <a
                         className={styles.accionWhatsapp}

@@ -64,6 +64,27 @@ export class NotificacionServicio {
     return { marcadas: resultado?.modifiedCount ?? 0 };
   }
 
+  async eliminar(id, idUsuario) {
+    if (!id || !idUsuario) {
+      throw new ValidationError('Se requieren el aviso y la cuenta autenticada');
+    }
+
+    const eliminada = await this.notificacionRepositorio.eliminar(id, idUsuario);
+    if (!eliminada) {
+      throw new NotFoundError(`Aviso con id ${id} no encontrado`);
+    }
+    return eliminada;
+  }
+
+  async eliminarLeidas(idUsuario) {
+    if (!idUsuario) {
+      throw new ValidationError('Se requiere la cuenta autenticada');
+    }
+
+    const resultado = await this.notificacionRepositorio.eliminarLeidas(idUsuario);
+    return { eliminadas: resultado?.deletedCount ?? 0 };
+  }
+
   // --- Eventos del flujo de citas ---
 
   async avisarCitaNueva(cita, contexto = {}) {

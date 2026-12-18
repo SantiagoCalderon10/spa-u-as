@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
+  eliminarNotificacion,
+  eliminarNotificacionesLeidas,
   getNotificaciones,
   marcarNotificacionLeida,
   marcarTodasLeidas,
@@ -109,6 +111,36 @@ export function NotificacionesProvider({ children }) {
     }
   }, [noLeidas, recargar]);
 
+  const eliminarAviso = useCallback(
+    async (id) => {
+      const aviso = items.find((notificacion) => notificacion._id === id);
+      if (!aviso) return;
+
+      setItems((previas) => previas.filter((notificacion) => notificacion._id !== id));
+      if (!aviso.leida) setNoLeidas((previo) => Math.max(0, previo - 1));
+
+      try {
+        await eliminarNotificacion(id);
+      } catch {
+        recargar();
+      }
+    },
+    [items, recargar]
+  );
+
+  const limpiarLeidas = useCallback(async () => {
+    const tieneLeidas = items.some((aviso) => aviso.leida);
+    if (!tieneLeidas) return;
+
+    setItems((previas) => previas.filter((aviso) => !aviso.leida));
+
+    try {
+      await eliminarNotificacionesLeidas();
+    } catch {
+      recargar();
+    }
+  }, [items, recargar]);
+
   const valor = useMemo(
     () => ({
       items,
@@ -118,8 +150,10 @@ export function NotificacionesProvider({ children }) {
       recargar,
       marcarLeida,
       marcarTodas,
+      eliminarAviso,
+      limpiarLeidas,
     }),
-    [items, noLeidas, cargando, error, recargar, marcarLeida, marcarTodas]
+    [items, noLeidas, cargando, error, recargar, marcarLeida, marcarTodas, eliminarAviso, limpiarLeidas]
   );
 
   return (

@@ -123,6 +123,7 @@
 .filtro,
 .marcarTodas,
 .accion,
+.accionEliminar,
 .accionPrincipal,
 .accionWhatsapp {
   min-height: 34px;
@@ -209,10 +210,42 @@
   border-color: var(--color-warning-border, #e6cf9f);
 }
 
+.itemMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .tiempo {
   flex-shrink: 0;
   color: var(--admin-text-suave, #7a6870);
   font-size: 11px;
+}
+
+.eliminarItem {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-text-suave, #7a6870);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.eliminarItem:hover {
+  color: var(--color-danger, #a33535);
+  background-color: var(--admin-danger-soft, #fbf2f2);
+}
+
+.eliminarItem:focus-visible {
+  outline: 2px solid var(--admin-primary, var(--landing-primary, #7b2138));
+  outline-offset: 1px;
 }
 
 .itemTitulo {
@@ -248,6 +281,17 @@
   border: 1px solid var(--admin-border, #e5d9d0);
 }
 
+.accionEliminar {
+  color: var(--admin-text-suave, #7a6870);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.accionEliminar:hover {
+  color: var(--color-danger, #a33535);
+  background-color: var(--admin-danger-soft, #fbf2f2);
+}
+
 .accionWhatsapp {
   display: inline-flex;
   align-items: center;
@@ -258,6 +302,7 @@
 }
 
 .accion:focus-visible,
+.accionEliminar:focus-visible,
 .accionPrincipal:focus-visible,
 .accionWhatsapp:focus-visible,
 .filtro:focus-visible,
@@ -288,6 +333,7 @@
   }
 
   .accion,
+  .accionEliminar,
   .accionPrincipal,
   .accionWhatsapp {
     min-height: 40px;

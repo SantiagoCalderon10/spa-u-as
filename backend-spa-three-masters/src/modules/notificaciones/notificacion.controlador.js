@@ -46,4 +46,22 @@ export class NotificacionControlador {
       next(error);
     }
   }
+
+  async eliminar(req, res, next) {
+    try {
+      const aviso = await this.notificacionServicio.eliminar(req.params.id, req.usuario._id);
+      return res.status(200).json(aviso);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async eliminarLeidas(req, res, next) {
+    try {
+      const resultado = await this.notificacionServicio.eliminarLeidas(req.usuario._id);
+      return res.status(200).json(resultado);
+    } catch (error) {
+      next(error);
+    }
+  }
 }
