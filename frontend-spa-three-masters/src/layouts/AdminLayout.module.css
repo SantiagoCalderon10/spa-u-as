@@ -340,6 +340,7 @@
     gap: 0.75rem 1rem;
     height: auto;
     padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 14px;
+    background-image: linear-gradient(180deg, var(--admin-sidebar-from) 0%, var(--admin-sidebar-to) 100%);
     border-right: 0;
     border-bottom: 1px solid var(--admin-border);
     overflow: visible;
@@ -401,10 +402,13 @@
   }
 
   .topbar {
-    /* Vuelve al flujo normal: queda debajo de los módulos como por defecto. */
-    position: static;
+    /* Fija debajo de la barra de módulos (altura aproximada en móvil). */
+    position: sticky;
+    top: calc(116px + env(safe-area-inset-top, 0px));
+    z-index: 70;
     min-height: 64px;
     padding: 0 20px;
+    background-color: var(--admin-surface);
   }
 
   .sitioEnlaceTopbar,
