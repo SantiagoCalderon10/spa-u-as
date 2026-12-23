@@ -30,6 +30,54 @@ import {
 } from '../../utils/reserva';
 import styles from './Reserva.module.css';
 
+function ImagenServicio({ src }) {
+  const [fallo, setFallo] = useState(false);
+  const mostrar = Boolean(src) && !fallo;
+
+  if (mostrar) {
+    return (
+      <img
+        src={src}
+        alt=""
+        className={styles.optionImage}
+        loading="lazy"
+        onError={() => setFallo(true)}
+      />
+    );
+  }
+
+  return (
+    <span className={styles.optionImageFallback} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <circle cx="8.5" cy="9.5" r="1.2" />
+        <path d="m21 15-4.8-4.8a1 1 0 0 0-1.4 0L5 20" />
+      </svg>
+    </span>
+  );
+}
+
+function AvatarProfesional({ url, nombre }) {
+  const [fallo, setFallo] = useState(false);
+  const mostrar = Boolean(url) && !fallo;
+
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {mostrar ? (
+        <img
+          src={url}
+          alt=""
+          className={styles.avatarImagen}
+          loading="lazy"
+          onError={() => setFallo(true)}
+        />
+      ) : (
+        inicialesDe(nombre)
+      )}
+    </span>
+  );
+}
+
 const PASOS = ['Servicio', 'Profesional y hora', 'Tus datos'];
 
 function IconoCheck() {
@@ -550,17 +598,20 @@ export default function ReservaPage() {
                         }
                       }}
                     >
-                      <span className={styles.optionName}>{servicio.nombre}</span>
-                      <span className={styles.optionMeta}>
-                        {formatearDuracion(servicio.duracion)} · {formatearPrecio(servicio.precio)}
-                      </span>
-                      {servicio.descripcion && (
-                        <TextoExpandible
-                          texto={servicio.descripcion}
-                          lineas={2}
-                          className={styles.optionDescription}
-                        />
-                      )}
+                      <ImagenServicio src={servicio.urlFoto} />
+                      <div className={styles.optionBody}>
+                        <span className={styles.optionName}>{servicio.nombre}</span>
+                        <span className={styles.optionMeta}>
+                          {formatearDuracion(servicio.duracion)} · {formatearPrecio(servicio.precio)}
+                        </span>
+                        {servicio.descripcion && (
+                          <TextoExpandible
+                            texto={servicio.descripcion}
+                            lineas={2}
+                            className={styles.optionDescription}
+                          />
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -622,7 +673,7 @@ export default function ReservaPage() {
                         className={`${styles.professionalCard} ${activo ? styles.professionalCardActive : ''}`}
                         onClick={() => elegirProfesional(profesional._id)}
                       >
-                        <span className={styles.avatar} aria-hidden="true">{inicialesDe(nombre)}</span>
+                        <AvatarProfesional url={profesional.urlFoto} nombre={nombre} />
                         <span>
                           <span className={styles.professionalName}>{nombre} - </span>
                           {profesional.anioExperiencia > 0 && (

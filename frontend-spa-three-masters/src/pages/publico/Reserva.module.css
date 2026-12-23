@@ -159,9 +159,9 @@
 
 .optionCard {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.1rem 1.2rem;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.95rem 1rem;
   text-align: left;
   border: 1px solid var(--catalog-border);
   border-radius: var(--radius-sm);
@@ -172,6 +172,35 @@
     box-shadow var(--motion-base) var(--ease-out-soft),
     transform var(--motion-base) var(--ease-out-soft),
     background-color var(--motion-base) ease;
+}
+
+.optionImage,
+.optionImageFallback {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--catalog-border);
+  background-color: var(--tone-surface-soft);
+}
+
+.optionImage {
+  display: block;
+  object-fit: cover;
+}
+
+.optionImageFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--catalog-wine);
+}
+
+.optionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
 }
 
 .optionCard:focus-visible {
@@ -266,12 +295,20 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
+  overflow: hidden;
   background-color: var(--tone-tint);
   color: var(--catalog-wine);
   font-family: var(--catalog-font-label);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;
+}
+
+.avatarImagen {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .professionalName {
