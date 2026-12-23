@@ -1,3 +1,13 @@
+.contenedor {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 240;
+  width: min(560px, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 .aviso {
   display: flex;
   align-items: center;
@@ -6,8 +16,10 @@
   padding: 12px 14px;
   border: 1px solid;
   border-radius: var(--admin-radius-control);
+  box-shadow: var(--admin-shadow-floating);
   font-size: 12.5px;
   line-height: 1.5;
+  pointer-events: auto;
   animation: entrar 0.2s var(--ease-out-soft) both;
 }
 
@@ -64,7 +76,7 @@
 @keyframes entrar {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -79,7 +91,18 @@
   }
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(10px);
+  }
+}
+
+@media (min-width: 861px) {
+  .contenedor {
+    top: calc(var(--admin-topbar-height) + 16px);
+    right: 24px;
+    bottom: auto;
+    left: auto;
+    width: min(420px, calc(100vw - 3rem));
+    transform: none;
   }
 }
 

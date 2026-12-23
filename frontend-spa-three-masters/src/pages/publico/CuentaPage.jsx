@@ -397,11 +397,7 @@ export default function CuentaPage() {
                       {errores.contrasena}
                     </span>
                   )}
-                  <p className={styles.accionSecundaria}>
-                    <Link to="/recuperar" className={styles.textLink}>
-                      ¿Olvidaste tu contraseña?
-                    </Link>
-                  </p>
+                  
                 </div>
 
                 <button className={styles.primary} type="submit" disabled={enviando}>

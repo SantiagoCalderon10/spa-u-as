@@ -37,41 +37,46 @@ export default function Aviso({ tipo = 'exito', mensaje, onCerrar }) {
     saliendoRef.current = false;
     setSaliendo(false);
 
+    // Los errores se quedan visibles hasta que la persona los cierre.
+    if (tipo === 'error') return undefined;
+
     const auto = setTimeout(cerrar, MS_AUTOCIERRE);
     return () => clearTimeout(auto);
-  }, [mensaje, cerrar]);
+  }, [mensaje, tipo, cerrar]);
 
   if (!mensaje) return null;
 
   const esError = tipo === 'error';
 
   return (
-    <div
-      className={`${styles.aviso} ${esError ? styles.error : styles.exito} ${
-        saliendo ? styles.saliendo : ''
-      }`}
-      role={esError ? 'alert' : 'status'}
-    >
-      <span className={styles.mensaje}>{mensaje}</span>
-      <button
-        type="button"
-        className={styles.cerrar}
-        onClick={cerrar}
-        aria-label="Cerrar aviso"
+    <div className={styles.contenedor} aria-live={esError ? 'assertive' : 'polite'} aria-atomic="true">
+      <div
+        className={`${styles.aviso} ${esError ? styles.error : styles.exito} ${
+          saliendo ? styles.saliendo : ''
+        }`}
+        role={esError ? 'alert' : 'status'}
       >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
+        <span className={styles.mensaje}>{mensaje}</span>
+        <button
+          type="button"
+          className={styles.cerrar}
+          onClick={cerrar}
+          aria-label="Cerrar aviso"
         >
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }

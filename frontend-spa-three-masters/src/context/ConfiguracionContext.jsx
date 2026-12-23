@@ -20,6 +20,10 @@ import {
   REDES,
   SALON,
 } from '../content/landing';
+import {
+  guardarConfiguracionCache,
+  leerConfiguracionCache,
+} from '../utils/configuracionCache';
 import { aplicarTema, PRESET_POR_DEFECTO } from '../utils/tema';
 import { digitosTelefono, formatearTelefono } from '../utils/validacion';
 
@@ -254,9 +258,18 @@ function resolverContenido(configuracion) {
   };
 }
 
+function leerConfiguracionInicial() {
+  const guardada = leerConfiguracionCache();
+  return guardada ? normalizar(guardada) : null;
+}
+
 export function ConfiguracionProvider({ children }) {
-  const [configuracion, setConfiguracion] = useState(() => normalizar(null));
-  const [cargando, setCargando] = useState(true);
+  // Hidrata desde la última config conocida para evitar el flash de marca/tema
+  // de fábrica. La API sigue siendo la fuente de verdad y se consulta igual.
+  const [configuracion, setConfiguracion] = useState(
+    () => leerConfiguracionInicial() ?? normalizar(null)
+  );
+  const [cargando, setCargando] = useState(() => !leerConfiguracionInicial());
   const [error, setError] = useState(null);
 
   // Primera carga: configuración pública del negocio.
@@ -268,6 +281,7 @@ export function ConfiguracionProvider({ children }) {
       .then((datos) => {
         if (!vigente) return;
         setConfiguracion(normalizar(datos));
+        guardarConfiguracionCache(datos);
         setError(null);
       })
       .catch((fallo) => {
@@ -290,6 +304,7 @@ export function ConfiguracionProvider({ children }) {
     try {
       const datos = await getNegocio();
       setConfiguracion(normalizar(datos));
+      guardarConfiguracionCache(datos);
       setError(null);
       return datos;
     } catch {
@@ -304,6 +319,7 @@ export function ConfiguracionProvider({ children }) {
   const guardar = useCallback(async (cambios) => {
     const datos = await actualizarNegocioApi(cambios);
     setConfiguracion(normalizar(datos));
+    guardarConfiguracionCache(datos);
     setError(null);
     return datos;
   }, []);
