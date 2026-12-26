@@ -119,9 +119,22 @@ function hoyLocal() {
   return valor;
 }
 
+function listaDias(dias) {
+  if (!Array.isArray(dias) || dias.length === 0) return '';
+  const nombres = dias
+    .map((dia) => DIAS_SEMANA[(Number(dia) + 6) % 7]?.toLowerCase())
+    .filter(Boolean)
+    .sort((a, b) => DIAS_SEMANA.findIndex((d) => d.toLowerCase() === a)
+      - DIAS_SEMANA.findIndex((d) => d.toLowerCase() === b));
+
+  if (nombres.length === 1) return nombres[0];
+  return `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+}
+
 /** Calendario mensual navegable para elegir la fecha de la cita. */
-function CalendarioFechas({ valor, onElegir, diasAtencion }) {
+function CalendarioFechas({ valor, onElegir, diasAtencion, nombreProfesional }) {
   const [hoy] = useState(hoyLocal);
+  const [avisoDia, setAvisoDia] = useState('');
   const [mesVisible, setMesVisible] = useState(() =>
     inicioDeMes(fechaDesdeClaveLocal(valor) ?? hoy)
   );
@@ -203,7 +216,6 @@ function CalendarioFechas({ valor, onElegir, diasAtencion }) {
           const pasado = celda.getTime() < hoy.getTime();
           const sinAtencion =
             Array.isArray(diasAtencion) && !diasAtencion.includes(celda.getDay());
-          const deshabilitado = pasado || sinAtencion;
 
           const clase = [
             styles.calendarDay,
@@ -214,20 +226,44 @@ function CalendarioFechas({ valor, onElegir, diasAtencion }) {
             .filter(Boolean)
             .join(' ');
 
+          function manejarClic() {
+            if (sinAtencion) {
+              const dias = listaDias(diasAtencion);
+              setAvisoDia(
+                `El ${formatearFechaLarga(clave)} ${
+                  nombreProfesional ? `${nombreProfesional} no atiende` : 'no hay atención'
+                }.${dias ? ` Atiende: ${dias}.` : ' Elige otro día o cambia de profesional.'}`
+              );
+              return;
+            }
+            setAvisoDia('');
+            onElegir(clave);
+          }
+
           return (
             <button
               key={clave}
               type="button"
               role="radio"
               aria-checked={activo}
+              aria-disabled={sinAtencion || undefined}
+              title={
+                sinAtencion
+                  ? `${formatearFechaLarga(clave)}: sin atención${
+                      nombreProfesional ? ` de ${nombreProfesional}` : ''
+                    }`
+                  : formatearFechaLarga(clave)
+              }
               aria-label={
                 sinAtencion
-                  ? `${formatearFechaLarga(clave)} (sin atención)`
+                  ? `${formatearFechaLarga(clave)} (sin atención${
+                      nombreProfesional ? ` de ${nombreProfesional}` : ''
+                    })`
                   : formatearFechaLarga(clave)
               }
               className={clase}
-              disabled={deshabilitado}
-              onClick={() => onElegir(clave)}
+              disabled={pasado || diasAtencion === null}
+              onClick={manejarClic}
             >
               {celda.getDate()}
             </button>
@@ -235,14 +271,25 @@ function CalendarioFechas({ valor, onElegir, diasAtencion }) {
         })}
       </div>
 
+      {avisoDia && (
+        <p className={styles.notice} role="status">
+          {avisoDia}
+        </p>
+      )}
+
+      <p className={styles.calendarLegend}>
+        <span className={styles.calendarLegendSwatch} aria-hidden="true" />
+        Día sin atención para {nombreProfesional || 'esta profesional'}
+      </p>
+
       <p className={styles.calendarHint}>
-        {valor
-          ? `Elegiste el ${formatearFechaLarga(valor)}.`
-          : Array.isArray(diasAtencion) && diasAtencion.length === 0
-            ? 'Esta profesional todavía no tiene horarios cargados.'
-            : Array.isArray(diasAtencion)
-              ? 'Los días en gris no tienen atención para esta profesional.'
-              : 'Elige un día para ver los horarios libres.'}
+        {diasAtencion === null
+          ? `Consultando los días de atención de ${nombreProfesional || 'la profesional'}…`
+          : valor
+            ? `Elegiste el ${formatearFechaLarga(valor)}.`
+            : diasAtencion.length === 0
+              ? 'Esta profesional todavía no tiene horarios cargados.'
+              : `Días de atención: ${listaDias(diasAtencion)}. Toca un día habilitado.`}
       </p>
     </div>
   );
@@ -338,6 +385,10 @@ export default function ReservaPage() {
     [profesionales, idProfesional]
   );
 
+  const nombreProfesional = profesionalSeleccionado
+    ? nombreDeProfesional(profesionalSeleccionado)
+    : '';
+
   const slots = useMemo(
     () => filtrarSlotsFuturos(disponibilidad?.slots, fecha),
     [disponibilidad, fecha]
@@ -418,7 +469,9 @@ export default function ReservaPage() {
   }
 
   function elegirProfesional(id) {
+    if (id === idProfesional) return;
     setIdProfesional(id);
+    setFecha('');
     setHora('');
     setDiasAtencion(null);
   }
@@ -557,11 +610,11 @@ export default function ReservaPage() {
           <section key="paso-1" className={styles.panel} aria-labelledby="paso-servicio">
             <div className={styles.panelHead}>
               <h2 id="paso-servicio" className={styles.panelTitle}>Elige tu servicio</h2>
-              {servicioSeleccionado && (
-                <p className={styles.panelHint}>
-                  {formatearDuracion(servicioSeleccionado.duracion)} · {formatearPrecio(servicioSeleccionado.precio)}
-                </p>
-              )}
+              <p className={styles.panelHint}>
+                {servicioSeleccionado
+                  ? `${formatearDuracion(servicioSeleccionado.duracion)} · ${formatearPrecio(servicioSeleccionado.precio)}`
+                  : 'Toca una tarjeta para seleccionarlo.'}
+              </p>
             </div>
 
             {cargandoServicios ? (
@@ -598,6 +651,11 @@ export default function ReservaPage() {
                         }
                       }}
                     >
+                      {activo && (
+                        <span className={styles.seleccionCheck} aria-hidden="true">
+                          <IconoCheck />
+                        </span>
+                      )}
                       <ImagenServicio src={servicio.urlFoto} />
                       <div className={styles.optionBody}>
                         <span className={styles.optionName}>{servicio.nombre}</span>
@@ -638,8 +696,28 @@ export default function ReservaPage() {
               <p className={styles.panelHint}>{servicioSeleccionado.nombre}</p>
             </div>
 
-            <div>
-              <p className={styles.label}>Profesional</p>
+            <ol className={styles.guia} aria-label="Pasos para elegir tu cita">
+              <li className={`${styles.guiaItem} ${idProfesional ? styles.guiaItemDone : styles.guiaItemCurrent}`}>
+                <span className={styles.guiaNumero} aria-hidden="true">{idProfesional ? '✓' : '1'}</span>
+                <span>Elige una profesional</span>
+              </li>
+              <li className={`${styles.guiaItem} ${fecha ? styles.guiaItemDone : idProfesional ? styles.guiaItemCurrent : ''}`}>
+                <span className={styles.guiaNumero} aria-hidden="true">{fecha ? '✓' : '2'}</span>
+                <span>Elige un día</span>
+              </li>
+              <li className={`${styles.guiaItem} ${hora ? styles.guiaItemDone : fecha ? styles.guiaItemCurrent : ''}`}>
+                <span className={styles.guiaNumero} aria-hidden="true">{hora ? '✓' : '3'}</span>
+                <span>Elige una hora</span>
+              </li>
+            </ol>
+
+            <div className={`${styles.bloque} ${!idProfesional ? styles.bloqueActual : ''}`}>
+              <p className={styles.label}>1 · Profesional</p>
+              <p className={styles.campoAyuda}>
+                {idProfesional
+                  ? `Seleccionada: ${nombreProfesional}. Puedes cambiarla tocando otra tarjeta.`
+                  : 'Toca la profesional con la que quieres atenderte para ver sus días disponibles.'}
+              </p>
               {cargandoProfesionales ? (
                 <p className={styles.loading} role="status">Cargando profesionales…</p>
               ) : errorProfesionales ? (
@@ -673,9 +751,14 @@ export default function ReservaPage() {
                         className={`${styles.professionalCard} ${activo ? styles.professionalCardActive : ''}`}
                         onClick={() => elegirProfesional(profesional._id)}
                       >
+                        {activo && (
+                          <span className={styles.seleccionCheck} aria-hidden="true">
+                            <IconoCheck />
+                          </span>
+                        )}
                         <AvatarProfesional url={profesional.urlFoto} nombre={nombre} />
-                        <span>
-                          <span className={styles.professionalName}>{nombre} - </span>
+                        <span className={styles.professionalTexto}>
+                          <span className={styles.professionalName}>{nombre}</span>
                           {profesional.anioExperiencia > 0 && (
                             <span className={styles.professionalMeta}>
                               {profesional.anioExperiencia} {profesional.anioExperiencia === 1 ? 'año' : 'años'} de experiencia
@@ -689,13 +772,27 @@ export default function ReservaPage() {
               )}
             </div>
 
-            <div>
-              <p className={styles.label}>Fecha</p>
-              <CalendarioFechas valor={fecha} onElegir={elegirFecha} diasAtencion={diasAtencion} />
+            <div className={`${styles.bloque} ${idProfesional && !fecha ? styles.bloqueActual : ''}`}>
+              <p className={styles.label}>2 · Fecha</p>
+              <p className={styles.campoAyuda}>
+                {idProfesional
+                  ? `Toca un día habilitado para ver los horarios de ${nombreProfesional}.`
+                  : 'Primero elige una profesional para saber en qué días atiende.'}
+              </p>
+              <CalendarioFechas
+                key={idProfesional || 'sin-profesional'}
+                valor={fecha}
+                onElegir={elegirFecha}
+                diasAtencion={diasAtencion}
+                nombreProfesional={nombreProfesional}
+              />
             </div>
 
-            <div>
-              <p className={styles.label}>Hora disponible</p>
+            <div className={`${styles.bloque} ${fecha && !hora ? styles.bloqueActual : ''}`}>
+              <p className={styles.label}>3 · Hora disponible</p>
+              <p className={styles.campoAyuda}>
+                {fecha ? 'Toca la hora que mejor te quede para confirmar tu cita.' : 'Elige una fecha para ver las horas libres.'}
+              </p>
 
               {!idProfesional || !fecha ? (
                 <p className={styles.empty}>Elige primero una profesional y una fecha.</p>
@@ -707,7 +804,8 @@ export default function ReservaPage() {
                 <p className={styles.notice}>{disponibilidad.mensaje}.</p>
               ) : slots.length === 0 ? (
                 <p className={styles.empty}>
-                  No quedan horarios libres para este día. Prueba con otra fecha u otra profesional.
+                  No quedan horarios libres para este día con {nombreProfesional}.
+                  Prueba con otra fecha o elige otra profesional.
                 </p>
               ) : (
                 <div className={styles.slots} role="radiogroup" aria-label="Horarios disponibles">
